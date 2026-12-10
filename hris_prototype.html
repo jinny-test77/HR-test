@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ລະບົບບໍລິຫານຈັດການຂໍ້ມູນບຸກຄະລາກອນ | Executive HRIS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Lao & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1E3A2F',
+              dark: '#142820',
+              light: '#2A4F40',
+            },
+            slateExec: {
+              DEFAULT: '#2B4C59',
+              light: '#3A6373',
+              soft: '#EDF3F5'
+            },
+            emeraldExec: {
+              DEFAULT: '#2D6A4F',
+              light: '#40916C',
+              soft: '#EBF3EF',
+            },
+            goldExec: {
+              DEFAULT: '#B8924A',
+              light: '#D4B06A',
+              soft: '#FBF7EE',
+            }
+          },
+          fontFamily: {
+            sans: ['"Phetsarath OT"', '"Noto Sans Lao"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Phetsarath OT', 'Noto Sans Lao', 'Inter', sans-serif;
+      background-color: #F4F7F5;
+      color: #1F2937;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B7C9C0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2D6A4F;
+    }
+    .tab-active {
+      border-bottom: 3px solid #B8924A;
+      color: #1E3A2F;
+      font-weight: 600;
+      background-color: #FBF7EE;
+    }
+    /* Organizational Chart Tree Connectors */
+    .org-line-v {
+      width: 2px;
+      background-color: #B8924A;
+      margin: 0 auto;
+    }
+    .org-branch-bar {
+      position: relative;
+    }
+    @media (min-width: 1024px) {
+      .org-branch-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background-color: #B8924A;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emeraldExec-soft selection:text-forest">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-forest text-white px-5 py-3.5 rounded-xl shadow-xl border-l-4 border-goldExec flex items-center gap-3">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-goldExec"></i>
+      <div>
+        <p id="toastTitle" class="text-sm font-semibold">ສຳເລັດແລ້ວ</p>
+        <p id="toastMessage" class="text-xs text-gray-200">ບັນທຶກຂໍ້ມູນເຂົ້າລະບົບຮຽບຮ້ອຍ</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout Wrapper -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-forest text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shadow-2xl">
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-goldExec to-goldExec-light flex items-center justify-center text-forest font-bold text-lg shadow-md">
+            HR
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-wide text-white leading-snug">ລະບົບບຸກຄະລາກອນ</h1>
+            <p class="text-[11px] text-goldExec-light font-mono uppercase tracking-wider">Enterprise HRIS v3.0</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-gray-300 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/70 mb-2">ເມນູຫຼັກ (Main Menu)</p>
+
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-emeraldExec text-white shadow-sm border-l-4 border-goldExec">
+          <i data-lucide="network" class="w-5 h-5 text-goldExec"></i>
+          <div class="text-left">
+            <div>ພາບລວມ / ຜັງອົງກອນ</div>
+            <div class="text-[10px] opacity-75 font-mono">3-Tier Org Chart Drill-Down</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('eduReport')" id="nav-eduReport" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ລາຍງານລະດັບວິຊາສະເພາະ</div>
+            <div class="text-[10px] opacity-75 font-mono">Education & Gender Report</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('employees')" id="nav-employees" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="users" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ຖານຂໍ້ມູນພະນັກງານ</div>
+            <div class="text-[10px] opacity-75 font-mono">Employees Master (tbl_1)</div>
+          </div>
+        </button>
+
+        <p class="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-emerald-200/70 mb-2">ໂມດູນຖານຂໍ້ມູນຍ່ອຍ (Sub-Tables)</p>
+
+        <button onclick="switchView('education')" id="nav-education" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ການສຶກສາ & ທັກສະ</div>
+            <div class="text-[10px] opacity-75 font-mono">Education & Skills (tbl_2)</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('training')" id="nav-training" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="award" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ປະຫວັດການຝຶກອົບຮົມ</div>
+            <div class="text-[10px] opacity-75 font-mono">Training Records (tbl_3)</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('movements')" id="nav-movements" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="git-branch" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ການເຄື່ອນໄຫວພາຍໃນ</div>
+            <div class="text-[10px] opacity-75 font-mono">Internal Movements (tbl_4)</div>
+          </div>
+        </button>
+
+        <button onclick="switchView('massorg')" id="nav-massorg" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-gray-200 hover:bg-white/10 transition-all">
+          <i data-lucide="flag" class="w-5 h-5 text-goldExec-light"></i>
+          <div class="text-left">
+            <div>ອົງການຈັດຕັ້ງມະຫາຊົນ</div>
+            <div class="text-[10px] opacity-75 font-mono">Mass Organizations (tbl_5)</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Footer Info -->
+      <div class="p-4 border-t border-white/10 bg-forest-dark/50">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emeraldExec flex items-center justify-center text-xs font-bold border border-goldExec">
+            ADM
+          </div>
+          <div class="overflow-hidden">
+            <p class="text-xs font-semibold truncate">ພະແນກຈັດຕັ້ງ - ບໍລິຫານ (HR)</p>
+            <p class="text-[11px] text-emerald-300 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span> ເຊື່ອມຕໍ່ຖານຂໍ້ມູນແລ້ວ
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+
+      <!-- Top Header Bar -->
+      <header class="bg-white border-b border-gray-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-sm z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-forest hover:bg-emeraldExec-soft">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-forest">ພາບລວມ & ຜັງໂຄງສ້າງອົງກອນ</h2>
+            <p id="pageSubtitle" class="text-xs text-gray-500 hidden sm:block">Interactive Organizational Chart & Department Drill-Down</p>
+          </div>
+        </div>
+
+        <!-- Global Quick Search & Add Button -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="relative hidden md:block w-64 lg:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="ຄົ້ນຫາລະຫັດ (EMP-0001) ຫຼື ຊື່..." class="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-emeraldExec focus:bg-white transition-all">
+            <!-- Quick Jump Dropdown -->
+            <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-gray-100 max-h-64 overflow-y-auto z-50"></div>
+          </div>
+
+          <button onclick="openAddEmployeeModal()" class="bg-forest hover:bg-emeraldExec text-white px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition-all border border-goldExec/40">
+            <i data-lucide="user-plus" class="w-4 h-4 text-goldExec-light"></i>
+            <span>+ ເພີ່ມພະນັກງານໃໝ່</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Main Workspace -->
+      <main id="mainWorkspace" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <!-- Views will be injected here via JS -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: EMPLOYEE 360° PROFILE DRAWER / MODAL                         -->
+  <!-- ===================================================================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh] border border-gray-200">
+      
+      <!-- Profile Header Banner -->
+      <div class="bg-gradient-to-r from-forest via-forest-light to-emeraldExec text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
+        <div class="flex items-center gap-4">
+          <div id="profAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border-2 border-goldExec flex items-center justify-center text-2xl sm:text-3xl font-bold text-goldExec-light shadow-inner shrink-0">
+            ສຈ
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="profIdBadge" class="px-2.5 py-0.5 rounded-md bg-goldExec text-forest font-mono font-bold text-xs">EMP-0001</span>
+              <span id="profStatusBadge" class="px-2.5 py-0.5 rounded-full bg-green-500/20 border border-green-300/40 text-green-100 text-xs font-medium">ກຳລັງເຮັດວຽກ (Active)</span>
+            </div>
+            <h3 id="profFullNameLao" class="text-xl sm:text-2xl font-bold mt-1">ນາງ ສົມໃຈ ໃຈດີ</h3>
+            <p id="profFullNameEng" class="text-xs sm:text-sm text-emerald-100 font-mono">Ms. Somjai Jaidy • <span id="profJobDept">ພະແນກບຸກຄະລາກອນ (HR)</span></p>
+          </div>
+        </div>
+
+        <button onclick="closeProfileModal()" class="self-end sm:self-center bg-white/10 hover:bg-white/20 text-white p-2 rounded-xl transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- 5 Relational Tabs Bar -->
+      <div class="bg-gray-50 border-b border-gray-200 px-4 flex overflow-x-auto">
+        <button onclick="switchProfileTab('personal')" id="ptab-personal" class="ptab-btn tab-active px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-all">
+          <i data-lucide="user-check" class="w-4 h-4"></i> 1. ປະຫວັດສ່ວນຕົວ
+        </button>
+        <button onclick="switchProfileTab('education')" id="ptab-education" class="ptab-btn px-4 py-3.5 text-xs sm:text-sm text-gray-600 hover:text-forest whitespace-nowrap flex items-center gap-2 transition-all">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i> 2. ການສຶກສາ & ທັກສະ
+        </button>
+        <button onclick="switchProfileTab('training')" id="ptab-training" class="ptab-btn px-4 py-3.5 text-xs sm:text-sm text-gray-600 hover:text-forest whitespace-nowrap flex items-center gap-2 transition-all">
+          <i data-lucide="award" class="w-4 h-4"></i> 3. ປະຫວັດການຝຶກອົບຮົມ
+        </button>
+        <button onclick="switchProfileTab('movements')" id="ptab-movements" class="ptab-btn px-4 py-3.5 text-xs sm:text-sm text-gray-600 hover:text-forest whitespace-nowrap flex items-center gap-2 transition-all">
+          <i data-lucide="git-branch" class="w-4 h-4"></i> 4. ການເຮັດວຽກພາຍໃນ
+        </button>
+        <button onclick="switchProfileTab('massorg')" id="ptab-massorg" class="ptab-btn px-4 py-3.5 text-xs sm:text-sm text-gray-600 hover:text-forest whitespace-nowrap flex items-center gap-2 transition-all">
+          <i data-lucide="flag" class="w-4 h-4"></i> 5. ອົງການຈັດຕັ້ງມະຫາຊົນ
+        </button>
+      </div>
+
+      <!-- Tab Content Container -->
+      <div id="profileTabContent" class="p-5 sm:p-6 overflow-y-auto flex-1 bg-white">
+        <!-- Rendered dynamically per tab -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADD NEW EMPLOYEE MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="addEmployeeModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-forest text-white px-6 py-4 flex items-center justify-between border-b-2 border-goldExec">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="user-plus" class="w-5 h-5 text-goldExec"></i>
+          <h3 class="font-bold text-base sm:text-lg">ເພີ່ມຂໍ້ມູນພະນັກງານໃໝ່ (New Employee Record)</h3>
+        </div>
+        <button onclick="closeAddEmployeeModal()" class="text-gray-300 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="newEmployeeForm" onsubmit="saveNewEmployee(event)" class="p-6 overflow-y-auto space-y-6">
+        <!-- Section A: Basic & Job -->
+        <div>
+          <h4 class="text-sm font-bold text-forest border-b border-gray-200 pb-1.5 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-goldExec"></span> 1. ຂໍ້ມູນການຈ້າງງານ & ການລະບຸຕົວຕົນ
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ລະຫັດພະນັກງານ (Auto)</label>
+              <input type="text" id="new_emp_id" readonly class="w-full px-3 py-2 text-sm bg-gray-100 border border-gray-200 rounded-xl font-mono font-bold text-forest">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຄຳນຳໜ້າຊື່ *</label>
+              <select id="new_title" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+                <option value="ທ້າວ">ທ້າວ (Mr.)</option>
+                <option value="ນາງ">ນາງ (Ms.)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ສະຖານະການເຮັດວຽກ *</label>
+              <select id="new_status" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+                <option value="ກຳລັງເຮັດວຽກ">ກຳລັງເຮັດວຽກ (Active)</option>
+                <option value="ທົດລອງງານ">ທົດລອງງານ (Probation)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຊື່ ແລະ ນາມສະກຸນ (ພາສາລາວ) *</label>
+              <input type="text" id="new_fullNameLao" required placeholder="ຕົວຢ່າງ: ທ້າວ ສົມພອນ ແກ້ວມະນີ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຊື່ ແລະ ນາມສະກຸນ (ພາສາອັງກິດ) *</label>
+              <input type="text" id="new_fullNameEng" required placeholder="Mr. Somphone Keomany" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ວັນເດືອນປີເກີດ *</label>
+              <input type="date" id="new_dob" required value="1996-05-15" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ພະແນກ *</label>
+              <select id="new_department" onchange="updateNewEmpUnitOptions()" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+                <option value="ພະແນກຈັດຕັ້ງ-ບໍລິຫານ">ພະແນກຈັດຕັ້ງ-ບໍລິຫານ</option>
+                <option value="ພະແນກຜະລິດ">ພະແນກຜະລິດ</option>
+                <option value="ພະແນກບັນຊີ-ການເງິນ">ພະແນກບັນຊີ-ການເງິນ</option>
+                <option value="ພະແນກຂາຍ-ການຕະຫຼາດ">ພະແນກຂາຍ-ການຕະຫຼາດ</option>
+                <option value="ພະແນກຄຸນນະພາບ QA/QC">ພະແນກຄຸນນະພາບ QA/QC</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ໜ່ວຍງານ / ຕຳແໜ່ງບໍລິຫານ *</label>
+              <select id="new_unit" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຊື່ຕຳແໜ່ງງານ *</label>
+              <input type="text" id="new_jobTitle" required placeholder="ພະນັກງານວິຊາການ" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ວັນທີເລີ່ມວຽກ *</label>
+              <input type="date" id="new_hireDate" required value="2026-11-01" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ລະດັບວິຊາສະເພາະສູງສຸດ *</label>
+              <select id="new_highestEdu" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+                <option value="ປະລິນຍາໂທ">ປະລິນຍາໂທ</option>
+                <option value="ປະລິນຍາຕີ" selected>ປະລິນຍາຕີ</option>
+                <option value="ຊັ້ນສູງ">ຊັ້ນສູງ</option>
+                <option value="ຊັ້ນກາງ">ຊັ້ນກາງ</option>
+                <option value="ຊັ້ນຕົ້ນ">ຊັ້ນຕົ້ນ</option>
+                <option value="ມັດທະຍົມປາຍ">ມັດທະຍົມປາຍ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: Family & Emergency -->
+        <div>
+          <h4 class="text-sm font-bold text-forest border-b border-gray-200 pb-1.5 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-goldExec"></span> 3. ຂໍ້ມູນຄອບຄົວ ແລະ ຜູ້ຕິດຕໍ່ສຸກເສີນ
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຂໍ້ມູນພໍ່ (ຊື່, ອາຊີບ, ສະຖານະ, ເບີໂທ)</label>
+              <input type="text" id="new_fatherInfo" placeholder="ທ້າວ ຄຳພັນ ແກ້ວມະນີ | ຊາວສວນ | ຍັງມີຊີວິດ | 020 9911 2233" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຂໍ້ມູນແມ່ (ຊື່, ອາຊີບ, ສະຖານະ, ເບີໂທ)</label>
+              <input type="text" id="new_motherInfo" placeholder="ນາງ ບົວວັນ ແກ້ວມະນີ | ຄ້າຂາຍ | ຍັງມີຊີວິດ | 020 9911 4455" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຜູ້ຕິດຕໍ່ສຸກເສີນ ຄົນທີ 1 (ຊື່ - ຄວາມສຳພັນ - ເບີໂທ) *</label>
+              <input type="text" id="new_emergency1" required placeholder="ທ້າວ ຄຳພັນ (ພໍ່) - 020 9911 2233" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ຜູ້ຕິດຕໍ່ສຸກເສີນ ຄົນທີ 2 (ສຳຮອງ)</label>
+              <input type="text" id="new_emergency2" placeholder="ນາງ ບົວວັນ (ແມ່) - 020 9911 4455" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:border-emeraldExec focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+          <button type="button" onclick="closeAddEmployeeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100">ຍົກເລີກ</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-forest hover:bg-emeraldExec text-white shadow-md flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-goldExec"></i> ບັນທຶກຂໍ້ມູນພະນັກງານ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SIMULATED PDF DOCUMENT VIEWER                                -->
+  <!-- ===================================================================== -->
+  <div id="pdfViewerModal" class="fixed inset-0 z-[60] hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-forest text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-goldExec"></i>
+          <span id="pdfModalTitle" class="font-semibold text-sm">ເອກະສານແນບ PDF</span>
+        </div>
+        <button onclick="document.getElementById('pdfViewerModal').classList.add('hidden')" class="text-gray-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-8 bg-gray-100 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="w-full max-w-md bg-white p-6 rounded-xl shadow border border-gray-200 text-left space-y-3">
+          <div class="flex items-center justify-between border-b pb-3">
+            <span class="text-xs font-mono text-gray-400">OFFICIAL ARCHIVE COPY</span>
+            <span class="px-2 py-0.5 bg-emeraldExec-soft text-forest text-[11px] font-bold rounded">VERIFIED PDF</span>
+          </div>
+          <h4 id="pdfDocHeading" class="font-bold text-base text-forest">ສຳເນົາບັດປະຈຳຕົວ</h4>
+          <p id="pdfDocMeta" class="text-xs text-gray-600 leading-relaxed">
+            ເອກະສານສະບັບນີ້ຖືກສະແກນ ແລະ ຈັດເກັບໃນຄັງເອກະສານດິຈິຕອນຂອງພະແນກ HR ຮຽບຮ້ອຍແລ້ວ.
+          </p>
+          <div class="p-3 bg-gray-50 rounded-lg border border-dashed border-gray-300 text-xs font-mono text-gray-500">
+            File Path: /HR_Vault/2026/<span id="pdfFileName">EMP-0001_ID.pdf</span>
+          </div>
+        </div>
+        <button onclick="document.getElementById('pdfViewerModal').classList.add('hidden')" class="px-5 py-2 bg-forest text-white text-xs font-semibold rounded-xl hover:bg-emeraldExec">
+          ປິດໜ້າຕ່າງສະແດງເອກະສານ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & RELATIONAL DATABASE                    -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. ORGANIZATIONAL STRUCTURE METADATA (5 DEPARTMENTS & THEIR UNITS)
+    // -----------------------------------------------------------------------
+    const orgDepartments = [
+      {
+        code: 'HR-ADMIN',
+        name: 'ພະແນກຈັດຕັ້ງ-ບໍລິຫານ',
+        engName: 'HR & Administration',
+        icon: 'users',
+        description: 'ຄຸ້ມຄອງບຸກຄະລາກອນ, ການຝຶກອົບຮົມ, ສະຫວັດດີການ, ນິຕິກຳ ແລະ ບໍລິຫານຫ້ອງການທົ່ວໄປ',
+        units: [
+          { name: 'ໜ່ວຍງານບໍລິຫານບຸກຄົນ & ສັນຫາ', desc: 'ສັນຫາພະນັກງານ, ບັນທຶກປະຫວັດ, ສັນຍາຈ້າງງານ ແລະ ປະເມີນຜົນ' },
+          { name: 'ໜ່ວຍງານບໍລິຫານຫ້ອງການ & ພິທີການ', desc: 'ບໍລິຫານເອກະສານຂາເຂົ້າ-ຂາອອກ, ຍານພາຫະນະ ແລະ ສະຫວັດດີການ' },
+          { name: 'ໜ່ວຍງານຝຶກອົບຮົມ & ພັດທະນາ', desc: 'ຈັດຝຶກອົບຮົມພາຍໃນ, ປະຖົມນິເທດ ແລະ ພັດທະນາບຸກຄະລາກອນ' }
+        ]
+      },
+      {
+        code: 'PROD',
+        name: 'ພະແນກຜະລິດ',
+        engName: 'Production Department',
+        icon: 'factory',
+        description: 'ວາງແຜນການຜະລິດ, ຄວບຄຸມເຄື່ອງຈັກ, ບໍລິຫານສາຍການຜະລິດ ແລະ ຄວາມປອດໄພໂຮງງານ',
+        units: [
+          { name: 'ໜ່ວຍງານສາຍການຜະລິດ A', desc: 'ຄວບຄຸມຂະບວນການຜະລິດຫຼັກ ແລະ ບັນລຸເປົ້າໝາຍປະຈຳວັນ' },
+          { name: 'ໜ່ວຍງານບຳລຸງຮັກສາເຄື່ອງຈັກ', desc: 'ກວດເຊັກ, ບຳລຸງຮັກສາ ແລະ ສ້ອມແປງລະບົບກົນຈັກ-ໄຟຟ້າ' },
+          { name: 'ໜ່ວຍງານບັນຈຸຫຸ້ມຫໍ່ & ສາງສິນຄ້າ', desc: 'ບັນຈຸຜະລິດຕະພັນສຳເລັດຮູບ ແລະ ຈັດເກັບເຂົ້າສາງ' }
+        ]
+      },
+      {
+        code: 'FIN-ACC',
+        name: 'ພະແນກບັນຊີ-ການເງິນ',
+        engName: 'Accounting & Finance',
+        icon: 'landmark',
+        description: 'ບໍລິຫານງົບປະມານ, ການບັນຊີ, ລາຍຮັບ-ລາຍຈ່າຍ, ພາສີອາກອນ ແລະ ການເບີກຈ່າຍເງິນເດືອນ',
+        units: [
+          { name: 'ໜ່ວຍງານບັນຊີທົ່ວໄປ & ພາສີ', desc: 'ບັນທຶກບັນຊີ, ປິດງົບການເງິນ ແລະ ແຈ້ງພາສີອາກອນ' },
+          { name: 'ໜ່ວຍງານການເງິນ & ເບີກຈ່າຍເງິນເດືອນ', desc: 'ຄຸ້ມຄອງກະແສເງິນສົດ, ຈ່າຍເງິນເດືອນ ແລະ ປະກັນສັງຄົມ' }
+        ]
+      },
+      {
+        code: 'SALES-MKT',
+        name: 'ພະແນກຂາຍ-ການຕະຫຼາດ',
+        engName: 'Sales & Marketing',
+        icon: 'trending-up',
+        description: 'ຂະຫຍາຍຕະຫຼາດ, ບໍລິຫານຍອດຂາຍ, ດູແລລູກຄ້າ ແລະ ສ້າງແບຣນຂອງອົງກອນ',
+        units: [
+          { name: 'ໜ່ວຍງານຂາຍ ແລະ ບໍລິການລູກຄ້າ', desc: 'ຕິດຕໍ່ລູກຄ້າ, ຮັບອໍເດີ ແລະ ຂະຫຍາຍຊ່ອງທາງຈຳໜ່າຍ' },
+          { name: 'ໜ່ວຍງານການຕະຫຼາດ & ສື່ສານອົງກອນ', desc: 'ໂຄສະນາ, ຈັດກິດຈະກຳສົ່ງເສີມການຂາຍ ແລະ ສື່ອອນລາຍ' }
+        ]
+      },
+      {
+        code: 'QA-QC',
+        name: 'ພະແນກຄຸນນະພາບ QA/QC',
+        engName: 'Quality Assurance & Control',
+        icon: 'shield-check',
+        description: 'ກວດສອບຄຸນນະພາບວັດຖຸດິບ, ຂະບວນການຜະລິດ, ມາດຕະຖານ ISO/GMP ແລະ ຜະລິດຕະພັນສຳເລັດຮູບ',
+        units: [
+          { name: 'ໜ່ວຍງານກວດສອບຄຸນນະພາບ (QC)', desc: 'ກວດວິເຄາະວັດຖຸດິບ ແລະ ຜະລິດຕະພັນໃນຫ້ອງທົດລອງ' },
+          { name: 'ໜ່ວຍງານປະກັນຄຸນນະພາບ & ISO (QA)', desc: 'ຄວບຄຸມເອກະສານມາດຕະຖານ ISO/GMP ແລະ ກວດປະເມີນພາຍໃນ' }
+        ]
+      }
+    ];
+
+    // Standard Qualification Levels in exact required order
+    const QUALIFICATION_LEVELS = [
+      'ປະລິນຍາໂທ',
+      'ປະລິນຍາຕີ',
+      'ຊັ້ນສູງ',
+      'ຊັ້ນກາງ',
+      'ຊັ້ນຕົ້ນ',
+      'ມັດທະຍົມປາຍ'
+    ];
+
+    // -----------------------------------------------------------------------
+    // 1. RELATIONAL DATABASE STATE (5 TABLES LINKED BY employee_id)
+    //    Pre-populated with 16 realistic staff across Heads, Deputies & Units
+    // -----------------------------------------------------------------------
+    let db = {
+      employees: [
+        // --- 1. ພະແນກຈັດຕັ້ງ-ບໍລິຫານ (4 ຄົນ: ຫົວໜ້າ, ຮອງ, 2 ໜ່ວຍງານ) ---
+        {
+          employee_id: "EMP-0001",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ສົມໃຈ ໃຈດີ",
+          fullNameEng: "Ms. Somjai Jaidy",
+          gender: "ຍິງ",
+          dob: "1990-04-12",
+          birthPlace: "ບ້ານໂພນໄຊ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານຫຼັກເມືອງ, ໜ່ວຍ 05, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "52 kg",
+          height: "162 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-22-004589 (ໝົດອາຍຸ: 2030-04-12)",
+          familyBook: "ສມຄ-1024/ປຊ (ບ້ານຫຼັກເມືອງ)",
+          passport: "P 2145890 (ໝົດອາຍຸ: 2029-08-20)",
+          phone: "020 5544 1122",
+          maritalStatus: "ແຕ່ງງານແລ້ວ",
+          spouse: { name: "ທ້າວ ບຸນທະວີ ໃຈດີ", occupation: "ພະນັກງານທະນາຄານ", workplace: "ທຄຕລ ສາຂາຈຳປາສັກ", phone: "020 5566 7788" },
+          children: [{ name: "ດ.ຊ. ພູມໃຈ ໃຈດີ", dob: "2021-09-10" }],
+          father: { name: "ທ້າວ ສົມພອນ ວົງສະຫວັນ", occupation: "ພະນັກງານບຳນານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ບຳນານ", phone: "020 9988 1100" },
+          mother: { name: "ນາງ ຄຳສີ ວົງສະຫວັນ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ຕະຫຼາດດາວເຮືອງ", phone: "020 9988 1101" },
+          emergency1: { name: "ທ້າວ ບຸນທະວີ ໃຈດີ", relation: "ຜົວ", phone: "020 5566 7788" },
+          emergency2: { name: "ທ້າວ ສົມພອນ ວົງສະຫວັນ", relation: "ພໍ່", phone: "020 9988 1100" },
+          department: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          orgRole: "DEPT_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຫົວໜ້າພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          highestEdu: "ປະລິນຍາໂທ",
+          hireDate: "2021-03-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [
+            { name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0001_National_ID.pdf", date: "2021-03-01" },
+            { name: "ໃບປະກາດ_ປະລິນຍາໂທ.pdf", file: "EMP-0001_Master_Degree.pdf", date: "2023-08-15" }
+          ]
+        },
+        {
+          employee_id: "EMP-0002",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ຄຳຫຼ້າ ໄຊຍະວົງ",
+          fullNameEng: "Mr. Khamla Xayavong",
+          gender: "ຊາຍ",
+          dob: "1993-08-19",
+          birthPlace: "ບ້ານວັດຫຼວງ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂພນສະຫວັນ, ໜ່ວຍ 02, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "67 kg",
+          height: "171 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-21-007721",
+          familyBook: "ສມຄ-1890/ປຊ",
+          passport: "P 2289012",
+          phone: "020 5511 8899",
+          maritalStatus: "ແຕ່ງງານແລ້ວ",
+          spouse: { name: "ນາງ ຈັນສະໝອນ ໄຊຍະວົງ", occupation: "ຄູສອນ", workplace: "ມ.ສ ປາກເຊ", phone: "020 5511 8800" },
+          children: [],
+          father: { name: "ທ້າວ ບຸນມີ ໄຊຍະວົງ", occupation: "ຊາວສວນ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກຊ່ອງ", phone: "020 9811 2233" },
+          mother: { name: "ນາງ ບົວຄຳ ໄຊຍະວົງ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 9811 2244" },
+          emergency1: { name: "ນາງ ຈັນສະໝອນ ໄຊຍະວົງ", relation: "ເມຍ", phone: "020 5511 8800" },
+          emergency2: { name: "ທ້າວ ບຸນມີ ໄຊຍະວົງ", relation: "ພໍ່", phone: "020 9811 2233" },
+          department: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          orgRole: "DEPUTY_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຮອງຫົວໜ້າພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2022-05-10",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0002_ID.pdf", date: "2022-05-10" }]
+        },
+        {
+          employee_id: "EMP-0003",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ພອນສະຫວັນ ແກ້ວບຸນທັນ",
+          fullNameEng: "Ms. Phonsavanh Keobounthanh",
+          gender: "ຍິງ",
+          dob: "1998-05-29",
+          birthPlace: "ບ້ານໂນນສະອາດ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂນນສະອາດ, ໜ່ວຍ 06, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "50 kg",
+          height: "160 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-24-005512",
+          familyBook: "ສມຄ-6021/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 5999 4411",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ບຸນທັນ ແກ້ວບຸນທັນ", occupation: "ພະນັກງານລັດ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5111 2233" },
+          mother: { name: "ນາງ ຈັນທະລາ ແກ້ວບຸນທັນ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5111 2244" },
+          emergency1: { name: "ທ້າວ ບຸນທັນ ແກ້ວບຸນທັນ", relation: "ພໍ່", phone: "020 5111 2233" },
+          emergency2: { name: "ນາງ ຈັນທະລາ ແກ້ວບຸນທັນ", relation: "ແມ່", phone: "020 5111 2244" },
+          department: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານບໍລິຫານບຸກຄົນ & ສັນຫາ",
+          jobTitle: "ຫົວໜ້າໜ່ວຍງານບໍລິຫານບຸກຄົນ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2023-08-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0003_ID.pdf", date: "2023-08-01" }]
+        },
+        {
+          employee_id: "EMP-0004",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ວິໄລລັກ ພັນທະວົງ",
+          fullNameEng: "Ms. Vilailuck Phanthavong",
+          gender: "ຍິງ",
+          dob: "2000-01-14",
+          birthPlace: "ບ້ານສະພານໄຊ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານສະພານໄຊ, ໜ່ວຍ 02, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "48 kg",
+          height: "158 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-25-003344",
+          familyBook: "ສມຄ-4411/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 2911 3344",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ພອນໄຊ ພັນທະວົງ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 2911 3300" },
+          mother: { name: "ນາງ ມະນີ ພັນທະວົງ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 2911 3301" },
+          emergency1: { name: "ທ້າວ ພອນໄຊ ພັນທະວົງ", relation: "ພໍ່", phone: "020 2911 3300" },
+          emergency2: { name: "ນາງ ມະນີ ພັນທະວົງ", relation: "ແມ່", phone: "020 2911 3301" },
+          department: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານບໍລິຫານຫ້ອງການ & ພິທີການ",
+          jobTitle: "ພະນັກງານບໍລິຫານເອກະສານ",
+          highestEdu: "ຊັ້ນສູງ",
+          hireDate: "2024-02-15",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0004_ID.pdf", date: "2024-02-15" }]
+        },
+
+        // --- 2. ພະແນກຜະລິດ (5 ຄົນ: ຫົວໜ້າ, ຮອງ, 3 ໜ່ວຍງານ) ---
+        {
+          employee_id: "EMP-0005",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ບຸນມີ ມີໄຊ",
+          fullNameEng: "Mr. Bounmee Meexay",
+          gender: "ຊາຍ",
+          dob: "1989-11-23",
+          birthPlace: "ບ້ານສະພານໄຊ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂພນສະຫວັນ, ໜ່ວຍ 03, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "68 kg",
+          height: "172 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-19-008741",
+          familyBook: "ສມຄ-2089/ປຊ",
+          passport: "P 1987452",
+          phone: "020 2233 4455",
+          maritalStatus: "ແຕ່ງງານແລ້ວ",
+          spouse: { name: "ນາງ ວັນນະພາ ມີໄຊ", occupation: "ຄູສອນ", workplace: "ມ.ສ ປາກເຊ", phone: "020 2299 8877" },
+          children: [{ name: "ດ.ຍ. ນ້ຳຝົນ ມີໄຊ", dob: "2018-06-14" }],
+          father: { name: "ທ້າວ ບຸນທັນ ມີໄຊ", occupation: "ຊາວກະສິກອນ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກຊ່ອງ", phone: "020 9876 5432" },
+          mother: { name: "ນາງ ແສງຈັນ ມີໄຊ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 9876 5433" },
+          emergency1: { name: "ນາງ ວັນນະພາ ມີໄຊ", relation: "ເມຍ", phone: "020 2299 8877" },
+          emergency2: { name: "ທ້າວ ບຸນທັນ ມີໄຊ", relation: "ພໍ່", phone: "020 9876 5432" },
+          department: "ພະແນກຜະລິດ",
+          orgRole: "DEPT_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຫົວໜ້າພະແນກຜະລິດ",
+          highestEdu: "ປະລິນຍາໂທ",
+          hireDate: "2020-06-15",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ໃບຢັ້ງຢືນ_ISO.pdf", file: "EMP-0005_ISO.pdf", date: "2024-09-01" }]
+        },
+        {
+          employee_id: "EMP-0006",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ອານຸສອນ ສີວິໄລ",
+          fullNameEng: "Mr. Anousone Sivilay",
+          gender: "ຊາຍ",
+          dob: "1992-03-11",
+          birthPlace: "ບ້ານໂພນກຸງ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂພນກຸງ, ໜ່ວຍ 01, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "70 kg",
+          height: "174 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-20-004411",
+          familyBook: "ສມຄ-3110/ປຊ",
+          passport: "P 2011223",
+          phone: "020 5222 6677",
+          maritalStatus: "ແຕ່ງງານແລ້ວ",
+          spouse: { name: "ນາງ ດາວວີ ສີວິໄລ", occupation: "ພະນັກງານບັນຊີ", workplace: "ບໍລິສັດເອກະຊົນ", phone: "020 5222 6688" },
+          children: [],
+          father: { name: "ທ້າວ ຄຳພູ ສີວິໄລ", occupation: "ບຳນານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 9700 1122" },
+          mother: { name: "ນາງ ບົວລີ ສີວິໄລ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 9700 1123" },
+          emergency1: { name: "ນາງ ດາວວີ ສີວິໄລ", relation: "ເມຍ", phone: "020 5222 6688" },
+          emergency2: { name: "ທ້າວ ຄຳພູ ສີວິໄລ", relation: "ພໍ່", phone: "020 9700 1122" },
+          department: "ພະແນກຜະລິດ",
+          orgRole: "DEPUTY_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຮອງຫົວໜ້າພະແນກຜະລິດ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2021-09-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0006_ID.pdf", date: "2021-09-01" }]
+        },
+        {
+          employee_id: "EMP-0007",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ສົມສະໜຸກ ພັນທະວົງ",
+          fullNameEng: "Mr. Somsanouk Phanthavong",
+          gender: "ຊາຍ",
+          dob: "1996-12-04",
+          birthPlace: "ບ້ານຫ້ວຍຍາງ, ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານຫ້ວຍຍາງ, ໜ່ວຍ 01, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "66 kg",
+          height: "171 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-23-007890",
+          familyBook: "ສມຄ-1988/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 2888 9911",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ສົມຫວັງ ພັນທະວົງ", occupation: "ຊາວສວນ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ບາຈຽງ", phone: "020 9777 6655" },
+          mother: { name: "ນາງ ວັນດີ ພັນທະວົງ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 9777 6644" },
+          emergency1: { name: "ທ້າວ ສົມຫວັງ ພັນທະວົງ", relation: "ພໍ່", phone: "020 9777 6655" },
+          emergency2: { name: "ນາງ ວັນດີ ພັນທະວົງ", relation: "ແມ່", phone: "020 9777 6644" },
+          department: "ພະແນກຜະລິດ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານບຳລຸງຮັກສາເຄື່ອງຈັກ",
+          jobTitle: "ຫົວໜ້າໜ່ວຍງານບຳລຸງຮັກສາເຄື່ອງຈັກ",
+          highestEdu: "ຊັ້ນສູງ",
+          hireDate: "2023-04-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0007_ID.pdf", date: "2023-04-01" }]
+        },
+        {
+          employee_id: "EMP-0008",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ບຸນເພັງ ແກ້ວມະນີ",
+          fullNameEng: "Mr. Bounpheng Keomany",
+          gender: "ຊາຍ",
+          dob: "1998-09-12",
+          birthPlace: "ເມືອງໂພນທອງ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານຫ້ວຍຍາງ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "63 kg",
+          height: "168 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-24-008811",
+          familyBook: "ສມຄ-5120/ພທ",
+          passport: "ບໍ່ມີ",
+          phone: "020 9444 1122",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ຄຳໃບ ແກ້ວມະນີ", occupation: "ຊາວນາ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ໂພນທອງ", phone: "020 9444 1100" },
+          mother: { name: "ນາງ ນ້ອຍ ແກ້ວມະນີ", occupation: "ຊາວນາ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ໂພນທອງ", phone: "020 9444 1101" },
+          emergency1: { name: "ທ້າວ ຄຳໃບ ແກ້ວມະນີ", relation: "ພໍ່", phone: "020 9444 1100" },
+          emergency2: { name: "ນາງ ນ້ອຍ ແກ້ວມະນີ", relation: "ແມ່", phone: "020 9444 1101" },
+          department: "ພະແນກຜະລິດ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານສາຍການຜະລິດ A",
+          jobTitle: "ພະນັກງານຄວບຄຸມສາຍການຜະລິດ",
+          highestEdu: "ຊັ້ນກາງ",
+          hireDate: "2024-01-10",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0008_ID.pdf", date: "2024-01-10" }]
+        },
+        {
+          employee_id: "EMP-0009",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ສຸພາພອນ ດວງມາລາ",
+          fullNameEng: "Ms. Souphaphone Douangmala",
+          gender: "ຍິງ",
+          dob: "2001-06-22",
+          birthPlace: "ເມືອງຊະນະສົມບູນ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂນນສະອາດ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "49 kg",
+          height: "157 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-25-009911",
+          familyBook: "ສມຄ-7712/ຊສ",
+          passport: "ບໍ່ມີ",
+          phone: "020 7654 3210",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ສົມບູນ ດວງມາລາ", occupation: "ຊາວສວນ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ຊະນະສົມບູນ", phone: "020 7654 0001" },
+          mother: { name: "ນາງ ຄຳແພງ ດວງມາລາ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ຊະນະສົມບູນ", phone: "020 7654 0002" },
+          emergency1: { name: "ທ້າວ ສົມບູນ ດວງມາລາ", relation: "ພໍ່", phone: "020 7654 0001" },
+          emergency2: { name: "ນາງ ຄຳແພງ ດວງມາລາ", relation: "ແມ່", phone: "020 7654 0002" },
+          department: "ພະແນກຜະລິດ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານບັນຈຸຫຸ້ມຫໍ່ & ສາງສິນຄ້າ",
+          jobTitle: "ພະນັກງານບັນຈຸຫຸ້ມຫໍ່",
+          highestEdu: "ມັດທະຍົມປາຍ",
+          hireDate: "2025-03-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0009_ID.pdf", date: "2025-03-01" }]
+        },
+
+        // --- 3. ພະແນກບັນຊີ-ການເງິນ (3 ຄົນ: ຫົວໜ້າ, ຮອງ, ໜ່ວຍງານ) ---
+        {
+          employee_id: "EMP-0010",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ແກ້ວຕາ ສີສະຫວາດ",
+          fullNameEng: "Ms. Keota Sisavath",
+          gender: "ຍິງ",
+          dob: "1994-08-05",
+          birthPlace: "ບ້ານໄຊຍະພູມ, ແຂວງສະຫວັນນະເຂດ",
+          currentAddress: "ບ້ານທົ່ງ, ໜ່ວຍ 02, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "49 kg",
+          height: "159 cm",
+          chronicDisease: "ພູມແພ້ອາກາດເລັກນ້ອຍ",
+          nationalId: "02-24-003319",
+          familyBook: "ສມຄ-5510/ສວ",
+          passport: "P 2309811",
+          phone: "020 7788 9900",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ຄຳຫຼ້າ ສີສະຫວາດ", occupation: "ພະນັກງານລັດ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ສະຫວັນນະເຂດ", phone: "020 5511 2200" },
+          mother: { name: "ນາງ ມະນີວັນ ສີສະຫວາດ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ສະຫວັນນະເຂດ", phone: "020 5511 2201" },
+          emergency1: { name: "ທ້າວ ຄຳຫຼ້າ ສີສະຫວາດ", relation: "ພໍ່", phone: "020 5511 2200" },
+          emergency2: { name: "ນາງ ມະນີວັນ ສີສະຫວາດ", relation: "ແມ່", phone: "020 5511 2201" },
+          department: "ພະແນກບັນຊີ-ການເງິນ",
+          orgRole: "DEPT_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຫົວໜ້າພະແນກບັນຊີ-ການເງິນ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2022-09-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ໃບປະກາດບັນຊີ.pdf", file: "EMP-0010_Acc.pdf", date: "2022-09-01" }]
+        },
+        {
+          employee_id: "EMP-0011",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ຈັນສຸດາ ພົມມະຈັກ",
+          fullNameEng: "Ms. Chansouda Phommachak",
+          gender: "ຍິງ",
+          dob: "1996-04-17",
+          birthPlace: "ບ້ານໂພນໄຊ, ເມືອງປາກເຊ",
+          currentAddress: "ບ້ານໂພນໄຊ, ໜ່ວຍ 04, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "51 kg",
+          height: "161 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-23-004422",
+          familyBook: "ສມຄ-2211/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 5444 7788",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ສົມຈິດ ພົມມະຈັກ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5444 0011" },
+          mother: { name: "ນາງ ບົວວັນ ພົມມະຈັກ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5444 0012" },
+          emergency1: { name: "ທ້າວ ສົມຈິດ ພົມມະຈັກ", relation: "ພໍ່", phone: "020 5444 0011" },
+          emergency2: { name: "ນາງ ບົວວັນ ພົມມະຈັກ", relation: "ແມ່", phone: "020 5444 0012" },
+          department: "ພະແນກບັນຊີ-ການເງິນ",
+          orgRole: "DEPUTY_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຮອງຫົວໜ້າພະແນກບັນຊີ-ການເງິນ",
+          highestEdu: "ຊັ້ນສູງ",
+          hireDate: "2023-02-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0011_ID.pdf", date: "2023-02-01" }]
+        },
+        {
+          employee_id: "EMP-0012",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ນິດຕະຍາ ວົງໄຊ",
+          fullNameEng: "Ms. Nittaya Vongxay",
+          gender: "ຍິງ",
+          dob: "1999-11-08",
+          birthPlace: "ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານຫຼັກເມືອງ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "47 kg",
+          height: "156 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-24-006699",
+          familyBook: "ສມຄ-6699/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 2777 8899",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ບຸນຄົງ ວົງໄຊ", occupation: "ຊ່າງໄມ້", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 2777 0001" },
+          mother: { name: "ນາງ ສີວັນ ວົງໄຊ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 2777 0002" },
+          emergency1: { name: "ທ້າວ ບຸນຄົງ ວົງໄຊ", relation: "ພໍ່", phone: "020 2777 0001" },
+          emergency2: { name: "ນາງ ສີວັນ ວົງໄຊ", relation: "ແມ່", phone: "020 2777 0002" },
+          department: "ພະແນກບັນຊີ-ການເງິນ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານການເງິນ & ເບີກຈ່າຍເງິນເດືອນ",
+          jobTitle: "ພະນັກງານການເງິນ",
+          highestEdu: "ຊັ້ນກາງ",
+          hireDate: "2024-07-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0012_ID.pdf", date: "2024-07-01" }]
+        },
+
+        // --- 4. ພະແນກຂາຍ-ການຕະຫຼາດ (3 ຄົນ: ຫົວໜ້າ, ຮອງ, ໜ່ວຍງານ) ---
+        {
+          employee_id: "EMP-0013",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ວິໄລພອນ ພົມມະວົງ",
+          fullNameEng: "Mr. Vilaiphone Phommavong",
+          gender: "ຊາຍ",
+          dob: "1995-02-18",
+          birthPlace: "ບ້ານວັດຫຼວງ, ເມືອງປາກເຊ",
+          currentAddress: "ບ້ານວັດຫຼວງ, ໜ່ວຍ 08, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "64 kg",
+          height: "170 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-25-009102",
+          familyBook: "ສມຄ-3391/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 9123 4567",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ພອນໄຊ ພົມມະວົງ", occupation: "ຊ່າງສ້ອມແປງ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5432 1098" },
+          mother: { name: "ນາງ ຈັນສະໝອນ ພົມມະວົງ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5432 1099" },
+          emergency1: { name: "ທ້າວ ພອນໄຊ ພົມມະວົງ", relation: "ພໍ່", phone: "020 5432 1098" },
+          emergency2: { name: "ນາງ ຈັນສະໝອນ ພົມມະວົງ", relation: "ແມ່", phone: "020 5432 1099" },
+          department: "ພະແນກຂາຍ-ການຕະຫຼາດ",
+          orgRole: "DEPT_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຫົວໜ້າພະແນກຂາຍ-ການຕະຫຼາດ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2023-03-01",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0013_ID.pdf", date: "2023-03-01" }]
+        },
+        {
+          employee_id: "EMP-0014",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ທິບພະຈັນ ແກ້ວປະເສີດ",
+          fullNameEng: "Ms. Thiphachanh Keopaseuth",
+          gender: "ຍິງ",
+          dob: "1997-10-25",
+          birthPlace: "ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານໂພນສະຫວັນ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "50 kg",
+          height: "163 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-23-005577",
+          familyBook: "ສມຄ-5577/ປຊ",
+          passport: "P 2299001",
+          phone: "020 5888 1122",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ສົມພອນ ແກ້ວປະເສີດ", occupation: "ພະນັກງານລັດ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5888 0001" },
+          mother: { name: "ນາງ ຄຳຫຼ້າ ແກ້ວປະເສີດ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5888 0002" },
+          emergency1: { name: "ທ້າວ ສົມພອນ ແກ້ວປະເສີດ", relation: "ພໍ່", phone: "020 5888 0001" },
+          emergency2: { name: "ນາງ ຄຳຫຼ້າ ແກ້ວປະເສີດ", relation: "ແມ່", phone: "020 5888 0002" },
+          department: "ພະແນກຂາຍ-ການຕະຫຼາດ",
+          orgRole: "DEPUTY_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຮອງຫົວໜ້າພະແນກຂາຍ-ການຕະຫຼາດ",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2024-01-15",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0014_ID.pdf", date: "2024-01-15" }]
+        },
+        {
+          employee_id: "EMP-0015",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ໄຊຊະນະ ບຸນມີໄຊ",
+          fullNameEng: "Mr. Xaychana Bounmeexay",
+          gender: "ຊາຍ",
+          dob: "2000-07-03",
+          birthPlace: "ເມືອງຂົງ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານທົ່ງ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "62 kg",
+          height: "169 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-25-002211",
+          familyBook: "ສມຄ-2211/ຂງ",
+          passport: "ບໍ່ມີ",
+          phone: "020 9666 5544",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ບຸນທະວີ ບຸນມີໄຊ", occupation: "ຊາວສວນ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ເມືອງຂົງ", phone: "020 9666 0001" },
+          mother: { name: "ນາງ ວັນທອງ ບຸນມີໄຊ", occupation: "ແມ່ບ້ານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ເມືອງຂົງ", phone: "020 9666 0002" },
+          emergency1: { name: "ທ້າວ ບຸນທະວີ ບຸນມີໄຊ", relation: "ພໍ່", phone: "020 9666 0001" },
+          emergency2: { name: "ນາງ ວັນທອງ ບຸນມີໄຊ", relation: "ແມ່", phone: "020 9666 0002" },
+          department: "ພະແນກຂາຍ-ການຕະຫຼາດ",
+          orgRole: "UNIT_MEMBER",
+          unit: "ໜ່ວຍງານຂາຍ ແລະ ບໍລິການລູກຄ້າ",
+          jobTitle: "ພະນັກງານຂາຍພາກສະໜາມ",
+          highestEdu: "ຊັ້ນຕົ້ນ",
+          hireDate: "2026-10-01",
+          status: "ທົດລອງງານ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0015_ID.pdf", date: "2026-10-01" }]
+        },
+
+        // --- 5. ພະແນກຄຸນນະພາບ QA/QC (2 ຄົນ: ຫົວໜ້າ, ຮອງ/ໜ່ວຍງານ) ---
+        {
+          employee_id: "EMP-0016",
+          title: "ນາງ",
+          fullNameLao: "ນາງ ມະນີຈັນ ວົງພະຈັນ",
+          fullNameEng: "Ms. Manichanh Vongphachanh",
+          gender: "ຍິງ",
+          dob: "1993-07-19",
+          birthPlace: "ບ້ານໂພນກຸງ, ເມືອງປາກເຊ",
+          currentAddress: "ບ້ານໂພນກຸງ, ໜ່ວຍ 04, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "54 kg",
+          height: "164 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-21-006123",
+          familyBook: "ສມຄ-4102/ປຊ",
+          passport: "P 2219044",
+          phone: "020 5588 3344",
+          maritalStatus: "ແຕ່ງງານແລ້ວ",
+          spouse: { name: "ທ້າວ ອານຸສອນ ວົງພະຈັນ", occupation: "ວິສະວະກອນໄຟຟ້າ", workplace: "ຟຟລ", phone: "020 5588 3355" },
+          children: [{ name: "ດ.ຍ. ມີນາ ວົງພະຈັນ", dob: "2020-03-12" }],
+          father: { name: "ທ້າວ ຄຳພູ ໄຊຍະວົງ", occupation: "ພະນັກງານບຳນານ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ບຳນານ", phone: "020 9944 1122" },
+          mother: { name: "ນາງ ບົວລອຍ ໄຊຍະວົງ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ຕະຫຼາດຫຼັກ 2", phone: "020 9944 1133" },
+          emergency1: { name: "ທ້າວ ອານຸສອນ ວົງພະຈັນ", relation: "ຜົວ", phone: "020 5588 3355" },
+          emergency2: { name: "ທ້າວ ຄຳພູ ໄຊຍະວົງ", relation: "ພໍ່", phone: "020 9944 1122" },
+          department: "ພະແນກຄຸນນະພາບ QA/QC",
+          orgRole: "DEPT_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຫົວໜ້າພະແນກຄຸນນະພາບ QA/QC",
+          highestEdu: "ປະລິນຍາຕີ",
+          hireDate: "2021-02-10",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ໃບຢັ້ງຢືນ_Lead_Auditor_ISO.pdf", file: "EMP-0016_ISO_Auditor.pdf", date: "2023-11-05" }]
+        },
+        {
+          employee_id: "EMP-0017",
+          title: "ທ້າວ",
+          fullNameLao: "ທ້າວ ສຸລິຍາ ພົມມະສອນ",
+          fullNameEng: "Mr. Souliya Phommasone",
+          gender: "ຊາຍ",
+          dob: "1997-04-30",
+          birthPlace: "ເມືອງປາກເຊ, ແຂວງຈຳປາສັກ",
+          currentAddress: "ບ້ານວັດຫຼວງ, ເມືອງປາກເຊ",
+          nationality: "ລາວ",
+          ethnicity: "ລາວລຸ່ມ",
+          weight: "65 kg",
+          height: "170 cm",
+          chronicDisease: "ບໍ່ມີ",
+          nationalId: "01-23-009988",
+          familyBook: "ສມຄ-9988/ປຊ",
+          passport: "ບໍ່ມີ",
+          phone: "020 5333 2211",
+          maritalStatus: "ໂສດ",
+          spouse: null,
+          children: [],
+          father: { name: "ທ້າວ ຄຳພັນ ພົມມະສອນ", occupation: "ພະນັກງານລັດ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5333 0001" },
+          mother: { name: "ນາງ ບົວໄຂ ພົມມະສອນ", occupation: "ຄ້າຂາຍ", status: "ຍັງມີຊີວິດຢູ່", workplace: "ປາກເຊ", phone: "020 5333 0002" },
+          emergency1: { name: "ທ້າວ ຄຳພັນ ພົມມະສອນ", relation: "ພໍ່", phone: "020 5333 0001" },
+          emergency2: { name: "ນາງ ບົວໄຂ ພົມມະສອນ", relation: "ແມ່", phone: "020 5333 0002" },
+          department: "ພະແນກຄຸນນະພາບ QA/QC",
+          orgRole: "DEPUTY_HEAD",
+          unit: "ຄະນະພະແນກ",
+          jobTitle: "ຮອງຫົວໜ້າພະແນກຄຸນນະພາບ QA/QC",
+          highestEdu: "ຊັ້ນສູງ",
+          hireDate: "2022-11-15",
+          status: "ກຳລັງເຮັດວຽກ",
+          pdfDocs: [{ name: "ສຳເນົາບັດປະຈຳຕົວ.pdf", file: "EMP-0017_ID.pdf", date: "2022-11-15" }]
+        }
+      ],
+
+      // Table 2: ປະຫວັດການສຶກສາ ແລະ ທັກສະ (tbl_Education_Skills)
+      education: [
+        { id: "EDU-001", employee_id: "EMP-0001", level: "ປະລິນຍາໂທ", institution: "ມະຫາວິທະຍາໄລແຫ່ງຊາດ", major: "ບໍລິຫານທຸລະກິດ (MBA)", gradYear: "2023", gpa: "3.85", languages: "ອັງກິດ (ດີຫຼາຍ), ໄທ (ດີຫຼາຍ)", computer: "MS Excel, Word, PowerPoint, HRIS" },
+        { id: "EDU-002", employee_id: "EMP-0001", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລ ຈຳປາສັກ", major: "ການຄຸ້ມຄອງບໍລິຫານ", gradYear: "2012", gpa: "3.65", languages: "ອັງກິດ (ດີ)", computer: "MS Office" },
+        { id: "EDU-003", employee_id: "EMP-0002", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລ ຈຳປາສັກ", major: "ລັດຖະສາດ ແລະ ນິຕິສາດ", gradYear: "2015", gpa: "3.50", languages: "ອັງກິດ (ປານກາງ), ໄທ (ດີ)", computer: "MS Office, HRIS" },
+        { id: "EDU-004", employee_id: "EMP-0003", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລ ຈຳປາສັກ", major: "ບໍລິຫານຊັບພະຍາກອນມະນຸດ", gradYear: "2020", gpa: "3.55", languages: "ອັງກິດ (ປານກາງ), ໄທ (ດີ)", computer: "MS Word, Excel" },
+        { id: "EDU-005", employee_id: "EMP-0004", level: "ຊັ້ນສູງ", institution: "ວິທະຍາໄລ ເຕັກນິກ-ວິຊາຊີບ ຈຳປາສັກ", major: "ບໍລິຫານຫ້ອງການ & ເລຂານຸການ", gradYear: "2022", gpa: "3.40", languages: "ໄທ (ດີ)", computer: "MS Word, Excel" },
+        { id: "EDU-006", employee_id: "EMP-0005", level: "ປະລິນຍາໂທ", institution: "ສະຖາບັນເຕັກໂນໂລຊີອາຊີ (AIT)", major: "ວິສະວະກຳອຸດສາຫະກຳ ແລະ ການຜະລິດ", gradYear: "2018", gpa: "3.75", languages: "ອັງກິດ (ດີຫຼາຍ), ຫວຽດນາມ (ພື້ນຖານ)", computer: "AutoCAD, ERP Production" },
+        { id: "EDU-007", employee_id: "EMP-0006", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລແຫ່ງຊາດ", major: "ວິສະວະກຳກົນຈັກ", gradYear: "2015", gpa: "3.42", languages: "ອັງກິດ (ປານກາງ)", computer: "AutoCAD, MS Excel" },
+        { id: "EDU-008", employee_id: "EMP-0007", level: "ຊັ້ນສູງ", institution: "ວິທະຍາໄລ ເຕັກນິກ-ວິຊາຊີບ ຈຳປາສັກ", major: "ໄຟຟ້າອຸດສາຫະກຳ", gradYear: "2018", gpa: "3.45", languages: "ໄທ (ດີ)", computer: "PLC Basic" },
+        { id: "EDU-009", employee_id: "EMP-0008", level: "ຊັ້ນກາງ", institution: "ໂຮງຮຽນເຕັກນິກ-ວິຊາຊີບ ຈຳປາສັກ", major: "ຊ່າງກົນຈັກໂຮງງານ", gradYear: "2020", gpa: "3.20", languages: "ໄທ (ປານກາງ)", computer: "ພື້ນຖານ" },
+        { id: "EDU-010", employee_id: "EMP-0009", level: "ມັດທະຍົມປາຍ", institution: "ໂຮງຮຽນ ມ.ສ ຊະນະສົມບູນ", major: "ສາມັນສຶກສາ", gradYear: "2019", gpa: "7.80", languages: "ໄທ (ປານກາງ)", computer: "ພື້ນຖານ" },
+        { id: "EDU-011", employee_id: "EMP-0010", level: "ປະລິນຍາຕີ", institution: "ສະຖາບັນການທະນາຄານ", major: "ການບັນຊີ ແລະ ການເງິນ", gradYear: "2016", gpa: "3.78", languages: "ອັງກິດ (ດີ), ໄທ (ດີ)", computer: "ໂປຣແກຣມບັນຊີ APIS, Excel ຂັ້ນສູງ" },
+        { id: "EDU-012", employee_id: "EMP-0011", level: "ຊັ້ນສູງ", institution: "ວິທະຍາໄລ ການເງິນພາກໃຕ້", major: "ການບັນຊີວິສາຫະກິດ", gradYear: "2019", gpa: "3.60", languages: "ໄທ (ດີ)", computer: "MS Excel, ບັນຊີ" },
+        { id: "EDU-013", employee_id: "EMP-0012", level: "ຊັ້ນກາງ", institution: "ວິທະຍາໄລ ການເງິນພາກໃຕ້", major: "ການເງິນ-ການບັນຊີ", gradYear: "2021", gpa: "3.35", languages: "ໄທ (ປານກາງ)", computer: "MS Excel" },
+        { id: "EDU-014", employee_id: "EMP-0013", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລ ຈຳປາສັກ", major: "ການຕະຫຼາດ (Marketing)", gradYear: "2017", gpa: "3.48", languages: "ອັງກິດ (ດີ), ຈີນ (ພື້ນຖານ)", computer: "Canva, Facebook Ads" },
+        { id: "EDU-015", employee_id: "EMP-0014", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລແຫ່ງຊາດ", major: "ການຄ້າ ແລະ ການຕະຫຼາດ", gradYear: "2020", gpa: "3.62", languages: "ອັງກິດ (ດີ), ໄທ (ດີຫຼາຍ)", computer: "MS Office, Digital Marketing" },
+        { id: "EDU-016", employee_id: "EMP-0015", level: "ຊັ້ນຕົ້ນ", institution: "ສູນຝຶກວິຊາຊີບ ແຂວງຈຳປາສັກ", major: "ວິຊາຊີບການຂາຍ ແລະ ບໍລິການ", gradYear: "2022", gpa: "3.25", languages: "ໄທ (ດີ)", computer: "ພື້ນຖານ" },
+        { id: "EDU-017", employee_id: "EMP-0016", level: "ປະລິນຍາຕີ", institution: "ມະຫາວິທະຍາໄລແຫ່ງຊາດ", major: "ເຄມີອຸດສາຫະກຳ & ຄວບຄຸມຄຸນນະພາບ", gradYear: "2015", gpa: "3.70", languages: "ອັງກິດ (ດີຫຼາຍ), ໄທ (ດີຫຼາຍ)", computer: "ISO QMS Software, Excel" },
+        { id: "EDU-018", employee_id: "EMP-0017", level: "ຊັ້ນສູງ", institution: "ວິທະຍາໄລ ເຕັກນິກ-ວິຊາຊີບ ຈຳປາສັກ", major: "ເຕັກໂນໂລຊີອາຫານ ແລະ ການກວດສອບ", gradYear: "2019", gpa: "3.52", languages: "ອັງກິດ (ປານກາງ)", computer: "MS Office" }
+      ],
+
+      // Table 3: ປະຫວັດການຝຶກອົບຮົມ
+      training: [
+        { id: "TRN-001", employee_id: "EMP-0001", course: "ກົດໝາຍແຮງງານ ແລະ ການຄຸ້ມຄອງປະກັນສັງຄົມ", type: "ຫຼັກສູດບັງຄັບ", organizer: "ກະຊວງແຮງງານ ແລະ ສະຫວັດດີການສັງຄົມ", date: "2024-05-15", hours: 16, result: "ຜ່ານ (95%)", certNo: "CERT-HR-2024-11", refresherDate: "2026-05-15" },
+        { id: "TRN-002", employee_id: "EMP-0005", course: "ລະບົບຄຸ້ມຄອງຄຸນນະພາບ ISO 9001:2015 & ຄວາມປອດໄພ (HSE)", type: "ມາດຕະຖານ & ຄວາມປອດໄພ", organizer: "ຝ່າຍຄວບຄຸມຄຸນນະພາບ & ISO", date: "2024-09-01", hours: 24, result: "ຜ່ານ (98%)", certNo: "ISO-2024-009", refresherDate: "2026-09-01" },
+        { id: "TRN-003", employee_id: "EMP-0010", course: "ການປິດບັນຊີ ແລະ ການແຈ້ງອາກອນປະຈຳປີ", type: "ທັກສະວິຊາຊີບ", organizer: "ສະມາຄົມນັກບັນຊີ", date: "2025-01-18", hours: 14, result: "ຜ່ານ (90%)", certNo: "ACC-2025-44", refresherDate: "2027-01-18" },
+        { id: "TRN-004", employee_id: "EMP-0016", course: "ການກວດປະເມີນພາຍໃນ ISO 9001 & GMP Internal Auditor", type: "ມາດຕະຖານ & ຄວາມປອດໄພ", organizer: "ສະຖາບັນມາດຕະຖານສາກົນ", date: "2024-11-12", hours: 24, result: "ຜ່ານ (97%)", certNo: "AUD-2024-03", refresherDate: "2026-11-12" }
+      ],
+
+      // Table 4: ປະຫວັດການເຮັດວຽກພາຍໃນ
+      movements: [
+        { id: "MOV-001", employee_id: "EMP-0001", type: "ເລື່ອນຕຳແໜ່ງ (Promotion)", effectiveDate: "2024-01-01", fromDept: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ", toDept: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ", fromTitle: "ຮອງຫົວໜ້າພະແນກຈັດຕັ້ງ-ບໍລິຫານ", toTitle: "ຫົວໜ້າພະແນກຈັດຕັ້ງ-ບໍລິຫານ", orderNo: "ຂຕລ-003/2024", remarks: "ເລື່ອນຕຳແໜ່ງຕາມຜົນງານປະຈຳປີ" },
+        { id: "MOV-002", employee_id: "EMP-0002", type: "ເລື່ອນຕຳແໜ່ງ (Promotion)", effectiveDate: "2024-06-01", fromDept: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ", toDept: "ພະແນກຈັດຕັ້ງ-ບໍລິຫານ", fromTitle: "ຫົວໜ້າໜ່ວຍງານບໍລິຫານບຸກຄົນ", toTitle: "ຮອງຫົວໜ້າພະແນກຈັດຕັ້ງ-ບໍລິຫານ", orderNo: "ຂຕລ-041/2024", remarks: "ແຕ່ງຕັ້ງເປັນຮອງຫົວໜ້າພະແນກ" },
+        { id: "MOV-003", employee_id: "EMP-0005", type: "ເລື່ອນຕຳແໜ່ງ (Promotion)", effectiveDate: "2023-07-01", fromDept: "ພະແນກຜະລິດ", toDept: "ພະແນກຜະລິດ", fromTitle: "ຮອງຫົວໜ້າພະແນກຜະລິດ", toTitle: "ຫົວໜ້າພະແນກຜະລິດ", orderNo: "ຂຕລ-052/2023", remarks: "ເລື່ອນຂຶ້ນບໍລິຫານພະແນກຜະລິດ" }
+      ],
+
+      // Table 5: ຜົນງານດ້ານອົງການຈັດຕັ້ງມະຫາຊົນ
+      massOrg: [
+        { id: "ORG-001", employee_id: "EMP-0001", orgName: "ສະຫະພັນແມ່ຍິງລາວ", role: "ຮອງປະທານໜ່ວຍສະຫະພັນແມ່ຍິງຮາກຖານ", joinDate: "2022-07-20", achievements: "ໄດ້ຮັບໃບຍ້ອງຍໍຂັ້ນແຂວງ ໃນຂະບວນການແຂ່ງຂັນ 3 ດີ ປະຈຳປີ 2024" },
+        { id: "ORG-002", employee_id: "EMP-0005", orgName: "ຄະນະຊາວໜຸ່ມ ປະຊາຊົນປະຕິວັດລາວ (ຊປປລ)", role: "ເລຂາໜ່ວຍຊາວໜຸ່ມຮາກຖານ", joinDate: "2021-10-01", achievements: "ນຳພາຂະບວນການຊາວໜຸ່ມ 4 ບຸກ ແລະ ໄດ້ຮັບໃບຍ້ອງຍໍຊາວໜຸ່ມດີເດັ່ນ ປີ 2024" },
+        { id: "ORG-003", employee_id: "EMP-0016", orgName: "ສະຫະພັນກຳມະບານລາວ", role: "ຄະນະໜ່ວຍກຳມະບານຮາກຖານ", joinDate: "2021-05-01", achievements: "ໄດ້ຮັບໃບຍ້ອງຍໍກຳມະບານດີເດັ່ນ ປະຈຳປີ 2025" }
+      ]
+    };
+
+    // App State Variables (3-Level Org Chart Drill-Down)
+    let currentView = 'dashboard';
+    let selectedDeptDrilldown = null; // Level 2: Department Name
+    let selectedUnitDrilldown = null; // Level 3: Unit Name inside Department
+    let reportDeptFilter = 'ALL';     // Filter for Education Summary Report
+    let selectedEmployeeId = null;
+    let currentProfileTab = 'personal';
+    let filterSearch = '';
+    let filterDept = 'ALL';
+    let filterStatus = 'ALL';
+
+    // -----------------------------------------------------------------------
+    // 2. UTILITY FUNCTIONS
+    // -----------------------------------------------------------------------
+    function calculateAge(dobString) {
+      if (!dobString) return '-';
+      const dob = new Date(dobString);
+      const refDate = new Date('2026-12-10');
+      let age = refDate.getFullYear() - dob.getFullYear();
+      const m = refDate.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && refDate.getDate() < dob.getDate())) {
+        age--;
+      }
+      return age + ' ປີ';
+    }
+
+    function getEmployeeName(empId) {
+      const emp = db.employees.find(e => e.employee_id === empId);
+      return emp ? emp.fullNameLao : empId;
+    }
+
+    function showToast(title, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    // Export Table Data to CSV (with UTF-8 BOM for Lao script support in Excel)
+    function exportToCSV(tableKey) {
+      let rows = [];
+      let filename = `HR_Export_${tableKey}_2026.csv`;
+
+      if (tableKey === 'employees') {
+        rows.push(['ລະຫັດພະນັກງານ', 'ຊື່ ແລະ ນາມສະກຸນ', 'ຊື່ພາສາອັງກິດ', 'ວັນເດືອນປີເກີດ', 'ອາຍຸ', 'ພະແນກ', 'ຕຳແໜ່ງ', 'ເບີໂທ', 'ສະຖານະ', 'ບ້ານຢູ່ປັດຈຸບັນ']);
+        db.employees.forEach(e => {
+          rows.push([e.employee_id, e.fullNameLao, e.fullNameEng, e.dob, calculateAge(e.dob), e.department, e.jobTitle, e.phone, e.status, e.currentAddress]);
+        });
+      } else if (tableKey === 'education') {
+        rows.push(['ລະຫັດລາຍການ', 'ລະຫັດພະນັກງານ', 'ຊື່ພະນັກງານ', 'ລະດັບການສຶກສາ', 'ສະຖາບັນການສຶກສາ', 'ສາຂາວິຊາ', 'ປີທີ່ຈົບ', 'ຄະແນນສະເລ່ຍ', 'ທັກສະພາສາ', 'ທັກສະຄອມພິວເຕີ']);
+        db.education.forEach(ed => {
+          rows.push([ed.id, ed.employee_id, getEmployeeName(ed.employee_id), ed.level, ed.institution, ed.major, ed.gradYear, ed.gpa, ed.languages, ed.computer]);
+        });
+      } else if (tableKey === 'training') {
+        rows.push(['ລະຫັດການອົບຮົມ', 'ລະຫັດພະນັກງານ', 'ຊື່ພະນັກງານ', 'ຊື່ຫຼັກສູດ', 'ປະເພດ', 'ຜູ້ຈັດ', 'ວັນທີ', 'ຊົ່ວໂມງ', 'ຜົນການປະເມີນ', 'ເລກທີໃບຢັ້ງຢືນ']);
+        db.training.forEach(t => {
+          rows.push([t.id, t.employee_id, getEmployeeName(t.employee_id), t.course, t.type, t.organizer, t.date, t.hours, t.result, t.certNo]);
+        });
+      } else if (tableKey === 'movements') {
+        rows.push(['ລະຫັດການເຄື່ອນໄຫວ', 'ລະຫັດພະນັກງານ', 'ຊື່ພະນັກງານ', 'ປະເພດການເຄື່ອນໄຫວ', 'ວັນທີມີຜົນ', 'ພະແນກເດີມ', 'ພະແນກໃໝ່', 'ຕຳແໜ່ງເດີມ', 'ຕຳແໜ່ງໃໝ່', 'ເລກທີຂໍ້ຕົກລົງ']);
+        db.movements.forEach(m => {
+          rows.push([m.id, m.employee_id, getEmployeeName(m.employee_id), m.type, m.effectiveDate, m.fromDept, m.toDept, m.fromTitle, m.toTitle, m.orderNo]);
+        });
+      } else if (tableKey === 'massorg') {
+        rows.push(['ລະຫັດ', 'ລະຫັດພະນັກງານ', 'ຊື່ພະນັກງານ', 'ອົງການຈັດຕັ້ງມະຫາຊົນ', 'ຕຳແໜ່ງ/ໜ້າທີ່', 'ວັນທີເຂົ້າສະມາຊິກ', 'ຜົນງານທີ່ໄດ້ຮັບ']);
+        db.massOrg.forEach(o => {
+          rows.push([o.id, o.employee_id, getEmployeeName(o.employee_id), o.orgName, o.role, o.joinDate, o.achievements]);
+        });
+      }
+
+      const csvContent = "\uFEFF" + rows.map(r => r.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ສົ່ງອອກໄຟລ໌ CSV ສຳເລັດ', `ດາວໂຫຼດໄຟລ໌ ${filename} ຮຽບຮ້ອຍແລ້ວ`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. NAVIGATION & VIEW SWITCHING
+    // -----------------------------------------------------------------------
+    const viewMeta = {
+      dashboard: { title: 'ພາບລວມ & ຜັງໂຄງສ້າງອົງກອນ', sub: '3-Level Interactive Organizational Chart (Company ➔ Department ➔ Unit ➔ 360° Profile)' },
+      eduReport: { title: 'ບົດລາຍງານສັງລວມລະດັບວິຊາສະເພາະ', sub: 'ສະຖິຕິລະດັບການສຶກສາສູງສຸດ ແຍກຕາມເພດ (ຊາຍ / ຍິງ) ຕາມລຳດັບ' },
+      employees: { title: 'ຖານຂໍ້ມູນປະຫວັດສ່ວນຕົວພະນັກງານ', sub: 'Table 1: ປະຫວັດສ່ວນຕົວ (Master Employee Directory)' },
+      education: { title: 'ປະຫວັດການສຶກສາ ແລະ ທັກສະ', sub: 'Table 2: ການສຶກສາ & ທັກສະ (Education & Skills)' },
+      training: { title: 'ປະຫວັດການຝຶກອົບຮົມ', sub: 'Table 3: ການຝຶກອົບຮົມ (Training & Certifications)' },
+      movements: { title: 'ປະຫວັດການເຮັດວຽກພາຍໃນ', sub: 'Table 4: ການເຄື່ອນໄຫວພາຍໃນອົງກອນ (Internal Job History)' },
+      massorg: { title: 'ຜົນງານດ້ານອົງການຈັດຕັ້ງມະຫາຊົນ', sub: 'Table 5: ອົງການຈັດຕັ້ງມະຫາຊົນ (Mass Organizations)' }
+    };
+
+    function switchView(viewName) {
+      currentView = viewName;
+      if (viewName === 'dashboard') {
+        selectedDeptDrilldown = null;
+        selectedUnitDrilldown = null;
+      }
+      document.getElementById('pageTitle').textContent = viewMeta[viewName].title;
+      document.getElementById('pageSubtitle').textContent = viewMeta[viewName].sub;
+
+      // Update Sidebar Styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-emeraldExec', 'text-white', 'shadow-sm', 'border-l-4', 'border-goldExec');
+        btn.classList.add('text-gray-200');
+      });
+      const activeBtn = document.getElementById(`nav-${viewName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emeraldExec', 'text-white', 'shadow-sm', 'border-l-4', 'border-goldExec');
+        activeBtn.classList.remove('text-gray-200');
+      }
+
+      // Close mobile sidebar if open
+      if (window.innerWidth < 1024) {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar.classList.contains('-translate-x-full')) {
+          toggleSidebar();
+        }
+      }
+
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const workspace = document.getElementById('mainWorkspace');
+      if (currentView === 'dashboard') workspace.innerHTML = renderDashboardView();
+      else if (currentView === 'eduReport') workspace.innerHTML = renderEducationReportView();
+      else if (currentView === 'employees') workspace.innerHTML = renderEmployeesView();
+      else if (currentView === 'education') workspace.innerHTML = renderEducationModuleView();
+      else if (currentView === 'training') workspace.innerHTML = renderTrainingModuleView();
+      else if (currentView === 'movements') workspace.innerHTML = renderMovementsModuleView();
+      else if (currentView === 'massorg') workspace.innerHTML = renderMassOrgModuleView();
+
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MASTER EMPLOYEES DIRECTORY VIEW (ຖານຂໍ້ມູນພະນັກງານ)
+    // -----------------------------------------------------------------------
+    function renderEmployeesView() {
+      const filtered = db.employees.filter(emp => {
+        const q = filterSearch.trim().toLowerCase();
+        const matchesSearch = !q ||
+          emp.employee_id.toLowerCase().includes(q) ||
+          emp.fullNameLao.toLowerCase().includes(q) ||
+          emp.fullNameEng.toLowerCase().includes(q) ||
+          emp.jobTitle.toLowerCase().includes(q) ||
+          emp.unit.toLowerCase().includes(q);
+        const matchesDept = filterDept === 'ALL' || emp.department === filterDept;
+        const matchesStatus = filterStatus === 'ALL' || emp.status === filterStatus;
+        return matchesSearch && matchesDept && matchesStatus;
+      });
+
+      return `
+        <div class="space-y-5">
+          <!-- Filter & Export Toolbar -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 flex-1">
+              <div class="relative flex-1 min-w-[220px]">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${filterSearch}" oninput="filterSearch = this.value; renderCurrentView()" placeholder="ຄົ້ນຫາລະຫັດ, ຊື່, ຕຳແໜ່ງ ຫຼື ໜ່ວຍງານ..." class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:border-emeraldExec focus:bg-white">
+              </div>
+
+              <select onchange="filterDept = this.value; renderCurrentView()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-gray-50 border border-gray-300 rounded-xl text-forest focus:outline-none focus:border-emeraldExec">
+                <option value="ALL" ${filterDept === 'ALL' ? 'selected' : ''}>ທຸກພະແນກ</option>
+                ${orgDepartments.map(d => `<option value="${d.name}" ${filterDept === d.name ? 'selected' : ''}>${d.name}</option>`).join('')}
+              </select>
+
+              <select onchange="filterStatus = this.value; renderCurrentView()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-gray-50 border border-gray-300 rounded-xl text-forest focus:outline-none focus:border-emeraldExec">
+                <option value="ALL" ${filterStatus === 'ALL' ? 'selected' : ''}>ທຸກສະຖານະ</option>
+                <option value="ກຳລັງເຮັດວຽກ" ${filterStatus === 'ກຳລັງເຮັດວຽກ' ? 'selected' : ''}>ກຳລັງເຮັດວຽກ</option>
+                <option value="ທົດລອງງານ" ${filterStatus === 'ທົດລອງງານ' ? 'selected' : ''}>ທົດລອງງານ</option>
+              </select>
+            </div>
+
+            <button onclick="exportToCSV('employees')" class="px-4 py-2.5 rounded-xl bg-emeraldExec-soft hover:bg-forest hover:text-white text-forest border border-emeraldExec/30 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0">
+              <i data-lucide="download" class="w-4 h-4"></i> Export CSV (${filtered.length})
+            </button>
+          </div>
+
+          <!-- Employees Master Table -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 bg-forest text-white flex items-center justify-between border-b-2 border-goldExec">
+              <div class="flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-goldExec-light"></i>
+                <h3 class="font-bold text-sm sm:text-base">ລາຍຊື່ພະນັກງານທັງໝົດ (${filtered.length} ຄົນ) — ຄລິກເພື່ອເປີດຂໍ້ມູນ 360°</h3>
+              </div>
+              <span class="text-xs text-goldExec-light font-mono">tbl_1_employees</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-emeraldExec-soft text-forest text-xs uppercase tracking-wider border-b border-gray-200">
+                    <th class="py-3.5 px-4 font-bold">ລະຫັດ</th>
+                    <th class="py-3.5 px-4 font-bold">ຊື່ ແລະ ນາມສະກຸນ</th>
+                    <th class="py-3.5 px-4 font-bold">ພະແນກ & ໜ່ວຍງານ</th>
+                    <th class="py-3.5 px-4 font-bold">ຕຳແໜ່ງງານ</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ວຸດທິສູງສຸດ</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ອາຍຸ</th>
+                    <th class="py-3.5 px-4 font-bold">ເບີໂທລະສັບ</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ສະຖານະ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="8" class="py-10 text-center text-gray-400">ບໍ່ພົບຂໍ້ມູນພະນັກງານຕາມເງື່ອນໄຂທີ່ຄົ້ນຫາ</td>
+                    </tr>
+                  ` : filtered.map(emp => `
+                    <tr onclick="openEmployeeProfile('${emp.employee_id}', 'personal')" class="hover:bg-goldExec-soft/50 cursor-pointer transition-colors">
+                      <td class="py-3.5 px-4 font-mono font-bold text-forest whitespace-nowrap">${emp.employee_id}</td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold text-forest">${emp.fullNameLao}</div>
+                        <div class="text-[11px] text-gray-400 font-mono">${emp.fullNameEng}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-semibold text-gray-800">${emp.department}</div>
+                        <div class="text-[11px] text-emeraldExec">${emp.unit}</div>
+                      </td>
+                      <td class="py-3.5 px-4 text-gray-700">${emp.jobTitle}</td>
+                      <td class="py-3.5 px-4 text-center">
+                        <span class="px-2.5 py-1 rounded-lg bg-emeraldExec-soft text-forest font-bold text-xs">${emp.highestEdu}</span>
+                      </td>
+                      <td class="py-3.5 px-4 text-center text-gray-600 whitespace-nowrap">${calculateAge(emp.dob)}</td>
+                      <td class="py-3.5 px-4 font-mono text-gray-700 whitespace-nowrap">${emp.phone}</td>
+                      <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${emp.status === 'ກຳລັງເຮັດວຽກ' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
+                          ${emp.status}
+                        </span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. SUB-TABLES DIRECTORY VIEWS (EDUCATION, TRAINING, MOVEMENTS, MASS ORG)
+    // -----------------------------------------------------------------------
+    function renderEducationModuleView() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-6 py-4 bg-forest text-white flex flex-wrap items-center justify-between gap-3 border-b-2 border-goldExec">
+            <div class="flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-goldExec-light"></i>
+              <h3 class="font-bold text-sm sm:text-base">ປະຫວັດການສຶກສາ ແລະ ທັກສະທັງໝົດ (${db.education.length} ລາຍການ)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchView('eduReport')" class="px-3 py-1.5 rounded-lg bg-goldExec text-forest text-xs font-bold hover:bg-goldExec-light">
+                ເບິ່ງລາຍງານສັງລວມລະດັບວິຊາ
+              </button>
+              <button onclick="exportToCSV('education')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emeraldExec-soft text-forest text-xs border-b border-gray-200">
+                  <th class="py-3 px-4 font-bold">ລະຫັດ</th>
+                  <th class="py-3 px-4 font-bold">ພະນັກງານ</th>
+                  <th class="py-3 px-4 font-bold">ລະດັບການສຶກສາ</th>
+                  <th class="py-3 px-4 font-bold">ສະຖາບັນການສຶກສາ</th>
+                  <th class="py-3 px-4 font-bold">ສາຂາວິຊາ</th>
+                  <th class="py-3 px-4 font-bold text-center">ປີຈົບ</th>
+                  <th class="py-3 px-4 font-bold">ທັກສະພາສາ & ຄອມພິວເຕີ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${db.education.map(ed => `
+                  <tr onclick="openEmployeeProfile('${ed.employee_id}', 'education')" class="hover:bg-gray-50 cursor-pointer">
+                    <td class="py-3 px-4 font-mono font-bold text-forest">${ed.id}</td>
+                    <td class="py-3 px-4 font-bold text-forest">${getEmployeeName(ed.employee_id)} <span class="text-[11px] font-mono text-gray-400">(${ed.employee_id})</span></td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded bg-goldExec-soft text-forest font-bold text-xs">${ed.level}</span></td>
+                    <td class="py-3 px-4 text-gray-800">${ed.institution}</td>
+                    <td class="py-3 px-4 text-gray-700">${ed.major}</td>
+                    <td class="py-3 px-4 text-center font-mono">${ed.gradYear}</td>
+                    <td class="py-3 px-4 text-xs text-gray-600">${ed.languages} • ${ed.computer}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrainingModuleView() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-6 py-4 bg-forest text-white flex flex-wrap items-center justify-between gap-3 border-b-2 border-goldExec">
+            <div class="flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5 text-goldExec-light"></i>
+              <h3 class="font-bold text-sm sm:text-base">ປະຫວັດການຝຶກອົບຮົມທັງໝົດ (${db.training.length} ລາຍການ)</h3>
+            </div>
+            <button onclick="exportToCSV('training')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emeraldExec-soft text-forest text-xs border-b border-gray-200">
+                  <th class="py-3 px-4 font-bold">ລະຫັດ</th>
+                  <th class="py-3 px-4 font-bold">ພະນັກງານ</th>
+                  <th class="py-3 px-4 font-bold">ຊື່ຫຼັກສູດ / ຫົວຂໍ້ອົບຮົມ</th>
+                  <th class="py-3 px-4 font-bold">ປະເພດ & ຜູ້ຈັດ</th>
+                  <th class="py-3 px-4 font-bold text-center">ວັນທີ & ຊົ່ວໂມງ</th>
+                  <th class="py-3 px-4 font-bold text-center">ຜົນປະເມີນ</th>
+                  <th class="py-3 px-4 font-bold">ເລກທີໃບຢັ້ງຢືນ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${db.training.map(t => `
+                  <tr onclick="openEmployeeProfile('${t.employee_id}', 'training')" class="hover:bg-gray-50 cursor-pointer">
+                    <td class="py-3 px-4 font-mono font-bold text-forest">${t.id}</td>
+                    <td class="py-3 px-4 font-bold text-forest">${getEmployeeName(t.employee_id)} <span class="text-[11px] font-mono text-gray-400">(${t.employee_id})</span></td>
+                    <td class="py-3 px-4 font-semibold text-gray-800">${t.course}</td>
+                    <td class="py-3 px-4 text-xs text-gray-600">${t.type} • ${t.organizer}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${t.date} (${t.hours}h)</td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-xs font-semibold">${t.result}</span></td>
+                    <td class="py-3 px-4 font-mono text-xs text-forest">${t.certNo}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMovementsModuleView() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-6 py-4 bg-forest text-white flex flex-wrap items-center justify-between gap-3 border-b-2 border-goldExec">
+            <div class="flex items-center gap-2">
+              <i data-lucide="git-branch" class="w-5 h-5 text-goldExec-light"></i>
+              <h3 class="font-bold text-sm sm:text-base">ປະຫວັດການເຮັດວຽກພາຍໃນອົງກອນ (${db.movements.length} ລາຍການ)</h3>
+            </div>
+            <button onclick="exportToCSV('movements')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emeraldExec-soft text-forest text-xs border-b border-gray-200">
+                  <th class="py-3 px-4 font-bold">ລະຫັດ</th>
+                  <th class="py-3 px-4 font-bold">ພະນັກງານ</th>
+                  <th class="py-3 px-4 font-bold">ປະເພດການເຄື່ອນໄຫວ</th>
+                  <th class="py-3 px-4 font-bold text-center">ວັນທີມີຜົນ</th>
+                  <th class="py-3 px-4 font-bold">ຕຳແໜ່ງເດີມ ➔ ຕຳແໜ່ງໃໝ່</th>
+                  <th class="py-3 px-4 font-bold">ເລກທີຂໍ້ຕົກລົງ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${db.movements.map(m => `
+                  <tr onclick="openEmployeeProfile('${m.employee_id}', 'movements')" class="hover:bg-gray-50 cursor-pointer">
+                    <td class="py-3 px-4 font-mono font-bold text-forest">${m.id}</td>
+                    <td class="py-3 px-4 font-bold text-forest">${getEmployeeName(m.employee_id)} <span class="text-[11px] font-mono text-gray-400">(${m.employee_id})</span></td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded bg-emeraldExec-soft text-forest font-bold text-xs">${m.type}</span></td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${m.effectiveDate}</td>
+                    <td class="py-3 px-4 text-xs text-gray-700">${m.fromTitle} ➔ <strong class="text-forest">${m.toTitle}</strong></td>
+                    <td class="py-3 px-4 font-mono text-xs text-slateExec">${m.orderNo}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMassOrgModuleView() {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="px-6 py-4 bg-forest text-white flex flex-wrap items-center justify-between gap-3 border-b-2 border-goldExec">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flag" class="w-5 h-5 text-goldExec-light"></i>
+              <h3 class="font-bold text-sm sm:text-base">ຜົນງານດ້ານອົງການຈັດຕັ້ງມະຫາຊົນ (${db.massOrg.length} ລາຍການ)</h3>
+            </div>
+            <button onclick="exportToCSV('massorg')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emeraldExec-soft text-forest text-xs border-b border-gray-200">
+                  <th class="py-3 px-4 font-bold">ລະຫັດ</th>
+                  <th class="py-3 px-4 font-bold">ພະນັກງານ</th>
+                  <th class="py-3 px-4 font-bold">ອົງການຈັດຕັ້ງມະຫາຊົນ</th>
+                  <th class="py-3 px-4 font-bold">ຕຳແໜ່ງ / ໜ້າທີ່</th>
+                  <th class="py-3 px-4 font-bold text-center">ວັນທີເຂົ້າສະມາຊິກ</th>
+                  <th class="py-3 px-4 font-bold">ຜົນງານທີ່ໄດ້ຮັບ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${db.massOrg.map(o => `
+                  <tr onclick="openEmployeeProfile('${o.employee_id}', 'massorg')" class="hover:bg-gray-50 cursor-pointer">
+                    <td class="py-3 px-4 font-mono font-bold text-forest">${o.id}</td>
+                    <td class="py-3 px-4 font-bold text-forest">${getEmployeeName(o.employee_id)} <span class="text-[11px] font-mono text-gray-400">(${o.employee_id})</span></td>
+                    <td class="py-3 px-4 font-semibold text-gray-800">${o.orgName}</td>
+                    <td class="py-3 px-4 text-xs text-emeraldExec font-semibold">${o.role}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs">${o.joinDate}</td>
+                    <td class="py-3 px-4 text-xs text-gray-700">${o.achievements}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5B. 3-LEVEL ORGANIZATIONAL CHART & DRILL-DOWN (DASHBOARD)
+    // -----------------------------------------------------------------------
+    function drillIntoDepartment(deptName) {
+      selectedDeptDrilldown = deptName;
+      selectedUnitDrilldown = null;
+      renderCurrentView();
+    }
+
+    function drillIntoUnit(unitName) {
+      selectedUnitDrilldown = unitName;
+      renderCurrentView();
+    }
+
+    function backToCompanyOrgChart() {
+      selectedDeptDrilldown = null;
+      selectedUnitDrilldown = null;
+      renderCurrentView();
+    }
+
+    function renderDashboardView() {
+      if (selectedDeptDrilldown) {
+        return renderDepartmentDrilldownView(selectedDeptDrilldown);
+      }
+
+      const totalEmployees = db.employees.length;
+      const activeCount = db.employees.filter(e => e.status === 'ກຳລັງເຮັດວຽກ').length;
+      const probationCount = db.employees.filter(e => e.status === 'ທົດລອງງານ').length;
+      const maleCount = db.employees.filter(e => e.gender === 'ຊາຍ').length;
+      const femaleCount = db.employees.filter(e => e.gender === 'ຍິງ').length;
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-gray-500 font-semibold">ພະນັກງານທັງໝົດ</p>
+                <p class="text-2xl sm:text-3xl font-bold text-forest mt-1">${totalEmployees} <span class="text-xs font-normal text-gray-400">ຄົນ</span></p>
+                <p class="text-[11px] text-emeraldExec mt-1">ຊາຍ ${maleCount} • ຍິງ ${femaleCount}</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-emeraldExec-soft text-forest flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-gray-500 font-semibold">ກຳລັງເຮັດວຽກ (Active)</p>
+                <p class="text-2xl sm:text-3xl font-bold text-emeraldExec mt-1">${activeCount} <span class="text-xs font-normal text-gray-400">ຄົນ</span></p>
+                <p class="text-[11px] text-gray-400 mt-1">${totalEmployees ? Math.round((activeCount / totalEmployees) * 100) : 0}% ຂອງທັງໝົດ</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-green-50 text-green-700 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-gray-500 font-semibold">ທົດລອງງານ (Probation)</p>
+                <p class="text-2xl sm:text-3xl font-bold text-amber-700 mt-1">${probationCount} <span class="text-xs font-normal text-gray-400">ຄົນ</span></p>
+                <p class="text-[11px] text-gray-400 mt-1">ຢູ່ໃນໄລຍະປະເມີນຜົນ</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div onclick="switchView('eduReport')" class="bg-gradient-to-br from-forest to-emeraldExec text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-goldExec/50 cursor-pointer hover:shadow-md transition-all flex items-center justify-between">
+              <div>
+                <p class="text-xs text-goldExec-light font-semibold">ລາຍງານລະດັບວິຊາສະເພາະ</p>
+                <p class="text-sm sm:text-base font-bold mt-1">ເບິ່ງສະຖິຕິ ຊາຍ / ຍິງ</p>
+                <p class="text-[11px] text-emerald-100 mt-1 underline">ຄລິກເພື່ອເປີດບົດລາຍງານ →</p>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-white/15 text-goldExec-light flex items-center justify-center">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 1: Interactive Company Organizational Chart -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-7 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-goldExec-soft text-forest text-[11px] font-bold">ລະດັບທີ 1 • ຜັງໂຄງສ້າງການຈັດຕັ້ງອົງກອນ</span>
+                <h3 class="text-base sm:text-lg font-bold text-forest mt-1">ຜັງອົງກອນ (ຄລິກເລືອກພະແນກເພື່ອເບິ່ງຫົວໜ້າ, ຮອງພະແນກ ແລະ ໜ່ວຍງານ)</h3>
+              </div>
+              <span class="text-xs text-gray-500">5 ພະແນກຫຼັກ</span>
+            </div>
+
+            <!-- Top Executive Node -->
+            <div class="flex flex-col items-center">
+              <div class="bg-gradient-to-r from-forest to-forest-light text-white px-6 py-4 rounded-2xl shadow-md border-2 border-goldExec text-center max-w-sm w-full">
+                <p class="text-[11px] uppercase tracking-wider text-goldExec-light font-mono">EXECUTIVE LEADERSHIP</p>
+                <h4 class="text-base font-bold mt-0.5">ຄະນະອຳນວຍການ (Board of Directors)</h4>
+                <p class="text-xs text-emerald-100 mt-1">ກຳກັບ ຊີ້ນຳ ແລະ ບໍລິຫານພາບລວມຂອງອົງກອນ</p>
+              </div>
+              <div class="org-line-v h-7"></div>
+            </div>
+
+            <!-- 5 Department Cards Grid -->
+            <div class="org-branch-bar pt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+              ${orgDepartments.map(dept => {
+                const deptEmps = db.employees.filter(e => e.department === dept.name);
+                const head = deptEmps.find(e => e.orgRole === 'DEPT_HEAD');
+                const deputy = deptEmps.find(e => e.orgRole === 'DEPUTY_HEAD');
+                return `
+                  <div onclick="drillIntoDepartment('${dept.name}')" class="group bg-gray-50/70 hover:bg-white rounded-2xl p-4 border-2 border-gray-200 hover:border-goldExec shadow-xs hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-forest text-goldExec-light flex items-center justify-center group-hover:bg-emeraldExec transition-colors">
+                          <i data-lucide="${dept.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emeraldExec-soft text-forest font-bold text-xs">${deptEmps.length} ຄົນ</span>
+                      </div>
+                      <h5 class="font-bold text-sm text-forest group-hover:text-emeraldExec transition-colors">${dept.name}</h5>
+                      <p class="text-[11px] text-gray-500 mt-1 line-clamp-2">${dept.description}</p>
+
+                      <div class="mt-3 pt-3 border-t border-gray-200/80 space-y-1.5 text-xs">
+                        <div>
+                          <span class="text-[10px] text-gray-400 block">ຫົວໜ້າພະແນກ</span>
+                          <strong class="text-gray-800">${head ? head.fullNameLao : 'ລໍຖ້າແຕ່ງຕັ້ງ'}</strong>
+                        </div>
+                        <div>
+                          <span class="text-[10px] text-gray-400 block">ຮອງພະແນກ</span>
+                          <span class="text-gray-700 font-medium">${deputy ? deputy.fullNameLao : 'ລໍຖ້າແຕ່ງຕັ້ງ'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-emeraldExec">
+                      <span>${dept.units.length} ໜ່ວຍງານ</span>
+                      <span class="group-hover:translate-x-1 transition-transform">ເຂົ້າເບິ່ງຜັງພະແນກ →</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Level 2 & Level 3: Department Org Chart -> Unit Drill-Down -> 360° Employee Profile
+    function renderDepartmentDrilldownView(deptName) {
+      const deptMeta = orgDepartments.find(d => d.name === deptName) || orgDepartments[0];
+      const deptEmps = db.employees.filter(e => e.department === deptMeta.name);
+      const deptHead = deptEmps.find(e => e.orgRole === 'DEPT_HEAD');
+      const deputyHeads = deptEmps.filter(e => e.orgRole === 'DEPUTY_HEAD');
+      const unitMembersAll = deptEmps.filter(e => e.orgRole === 'UNIT_MEMBER');
+
+      const activeUnitName = selectedUnitDrilldown || (deptMeta.units[0] ? deptMeta.units[0].name : null);
+      const activeUnitMembers = activeUnitName
+        ? deptEmps.filter(e => e.unit === activeUnitName)
+        : unitMembersAll;
+
+      return `
+        <div class="space-y-6">
+          <!-- Breadcrumb & Back Bar -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <button onclick="backToCompanyOrgChart()" class="px-3.5 py-2 rounded-xl bg-forest hover:bg-emeraldExec text-white font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-goldExec-light"></i> ກັບຄືນຜັງອົງກອນລວມ
+              </button>
+              <span class="text-gray-400">/</span>
+              <span class="font-bold text-forest">${deptMeta.name}</span>
+              ${activeUnitName ? `
+                <span class="text-gray-400">/</span>
+                <span class="px-2.5 py-1 rounded-lg bg-goldExec-soft text-forest font-semibold text-xs">${activeUnitName}</span>
+              ` : ''}
+            </div>
+
+            <button onclick="openAddEmployeeModal('${deptMeta.name}', '${activeUnitName || ''}')" class="px-3.5 py-2 rounded-xl bg-emeraldExec-soft hover:bg-emeraldExec hover:text-white text-forest text-xs font-bold flex items-center gap-1.5 transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> + ເພີ່ມສະມາຊິກໃນພະແນກນີ້
+            </button>
+          </div>
+
+          <!-- Level 2: Department Hierarchy (Head -> Deputy Head -> Units) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-emeraldExec-soft text-forest text-[11px] font-bold">ລະດັບທີ 2 • ຜັງພະແນກ (${deptMeta.name})</span>
+                <h3 class="text-base sm:text-lg font-bold text-forest mt-1">ຫົວໜ້າພະແນກ ➔ ຮອງພະແນກ ➔ ໜ່ວຍງານ</h3>
+              </div>
+              <span class="text-xs font-semibold text-gray-500">ພະນັກງານທັງໝົດໃນພະແນກ: <strong class="text-forest">${deptEmps.length} ຄົນ</strong></span>
+            </div>
+
+            <!-- 1. Department Head -->
+            <div class="flex flex-col items-center">
+              ${deptHead ? `
+                <div onclick="openEmployeeProfile('${deptHead.employee_id}', 'personal')" class="w-full max-w-md bg-gradient-to-r from-forest to-forest-light text-white p-4 rounded-2xl shadow-md border-2 border-goldExec cursor-pointer hover:scale-[1.01] transition-all flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-goldExec text-forest font-bold flex items-center justify-center text-base shrink-0">
+                      ${deptHead.fullNameLao.replace(/^(ທ້າວ|ນາງ)\s+/, '').slice(0, 2)}
+                    </div>
+                    <div>
+                      <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-goldExec-light font-bold">ຫົວໜ້າພະແນກ</span>
+                      <h4 class="font-bold text-base mt-1">${deptHead.fullNameLao}</h4>
+                      <p class="text-xs text-emerald-100">${deptHead.jobTitle} • ${deptHead.highestEdu}</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-goldExec-light shrink-0">360° →</span>
+                </div>
+              ` : `
+                <div class="w-full max-w-md p-4 rounded-2xl border-2 border-dashed border-gray-300 text-center text-xs text-gray-400">
+                  ຍັງບໍ່ມີຂໍ້ມູນຫົວໜ້າພະແນກ
+                </div>
+              `}
+              <div class="org-line-v h-6"></div>
+            </div>
+
+            <!-- 2. Deputy Heads -->
+            <div class="flex flex-col items-center">
+              <div class="flex flex-wrap justify-center gap-4 w-full">
+                ${deputyHeads.length > 0 ? deputyHeads.map(dep => `
+                  <div onclick="openEmployeeProfile('${dep.employee_id}', 'personal')" class="w-full max-w-sm bg-emeraldExec-soft/60 hover:bg-emeraldExec-soft p-4 rounded-2xl border-2 border-emeraldExec/40 hover:border-goldExec cursor-pointer transition-all flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-emeraldExec text-white font-bold flex items-center justify-center text-sm shrink-0">
+                        ${dep.fullNameLao.replace(/^(ທ້າວ|ນາງ)\s+/, '').slice(0, 2)}
+                      </div>
+                      <div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-forest text-goldExec-light font-bold">ຮອງພະແນກ</span>
+                        <h5 class="font-bold text-sm text-forest mt-1">${dep.fullNameLao}</h5>
+                        <p class="text-xs text-gray-600">${dep.jobTitle} • ${dep.highestEdu}</p>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold text-forest shrink-0">360° →</span>
+                  </div>
+                `).join('') : `
+                  <div class="px-5 py-3 rounded-xl bg-gray-50 border border-dashed border-gray-200 text-xs text-gray-400">
+                    ບໍ່ມີຕຳແໜ່ງຮອງພະແນກໃນລະບົບ
+                  </div>
+                `}
+              </div>
+              <div class="org-line-v h-6"></div>
+            </div>
+
+            <!-- 3. Units Inside Department (Click unit to view members) -->
+            <div>
+              <p class="text-xs font-bold text-forest mb-3 flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-4 h-4 text-goldExec"></i> ບັນດາໜ່ວຍງານພາຍໃນພະແນກ (ຄລິກເລືອກໜ່ວຍງານເພື່ອເບິ່ງສະມາຊິກ):
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${deptMeta.units.map(u => {
+                  const countInUnit = deptEmps.filter(e => e.unit === u.name).length;
+                  const isSelected = u.name === activeUnitName;
+                  return `
+                    <div onclick="drillIntoUnit('${u.name}')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all ${isSelected ? 'bg-goldExec-soft/70 border-goldExec shadow-sm' : 'bg-gray-50 border-gray-200 hover:border-emeraldExec'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <h5 class="font-bold text-sm text-forest">${u.name}</h5>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-forest text-goldExec-light' : 'bg-white text-forest border border-gray-200'}">${countInUnit} ຄົນ</span>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-1.5">${u.desc}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 3: Unit Members List -> Click member to open 360° Profile -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-goldExec-soft text-forest text-[11px] font-bold">ລະດັບທີ 3 • ສະມາຊິກໃນໜ່ວຍງານ</span>
+                <h4 class="text-base font-bold text-forest mt-1">${activeUnitName} (${activeUnitMembers.length} ຄົນ)</h4>
+              </div>
+              <span class="text-xs text-gray-400">ຄລິກທີ່ຊື່ສະມາຊິກເພື່ອເປີດຂໍ້ມູນ 360 ອົງສາ</span>
+            </div>
+
+            ${activeUnitMembers.length === 0 ? `
+              <div class="p-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200 space-y-2">
+                <p class="text-sm text-gray-500">ຍັງບໍ່ມີສະມາຊິກໃນໜ່ວຍງານນີ້</p>
+                <button onclick="openAddEmployeeModal('${deptMeta.name}', '${activeUnitName}')" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-emeraldExec">
+                  + ເພີ່ມສະມາຊິກເຂົ້າໜ່ວຍງານນີ້
+                </button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                ${activeUnitMembers.map(member => `
+                  <div onclick="openEmployeeProfile('${member.employee_id}', 'personal')" class="p-4 rounded-2xl border border-gray-200 hover:border-goldExec bg-gray-50/50 hover:bg-white shadow-xs hover:shadow-md cursor-pointer transition-all flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-forest text-goldExec-light font-bold flex items-center justify-center text-sm shrink-0">
+                        ${member.fullNameLao.replace(/^(ທ້າວ|ນາງ)\s+/, '').slice(0, 2)}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-[11px] font-mono font-bold text-emeraldExec">${member.employee_id}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${member.status === 'ກຳລັງເຮັດວຽກ' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${member.status}</span>
+                        </div>
+                        <h5 class="font-bold text-sm text-forest mt-0.5">${member.fullNameLao}</h5>
+                        <p class="text-xs text-gray-600">${member.jobTitle}</p>
+                        <p class="text-[11px] text-gray-500 mt-0.5">ວຸດທິ: <strong>${member.highestEdu}</strong> • ເພດ: ${member.gender} • ${calculateAge(member.dob)}</p>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold text-emeraldExec shrink-0">360° →</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5C. EDUCATION & SPECIALIZATION SUMMARY REPORT (ລາຍງານລະດັບວິຊາສະເພາະ)
+    // -----------------------------------------------------------------------
+    function exportEducationReportCSV() {
+      const targetEmps = reportDeptFilter === 'ALL'
+        ? db.employees
+        : db.employees.filter(e => e.department === reportDeptFilter);
+
+      const rows = [
+        ['ລຳດັບ', 'ລະດັບວິຊາສະເພາະ', 'ຈຳນວນທັງໝົດ (ຄົນ)', 'ຊາຍ (ຄົນ)', 'ຍິງ (ຄົນ)', 'ສັດສ່ວນ (%)']
+      ];
+      const total = targetEmps.length;
+
+      QUALIFICATION_LEVELS.forEach((lvl, idx) => {
+        const matched = targetEmps.filter(e => e.highestEdu === lvl);
+        const male = matched.filter(e => e.gender === 'ຊາຍ').length;
+        const female = matched.filter(e => e.gender === 'ຍິງ').length;
+        const pct = total > 0 ? ((matched.length / total) * 100).toFixed(1) + '%' : '0.0%';
+        rows.push([idx + 1, lvl, matched.length, male, female, pct]);
+      });
+
+      const totalMale = targetEmps.filter(e => e.gender === 'ຊາຍ').length;
+      const totalFemale = targetEmps.filter(e => e.gender === 'ຍິງ').length;
+      rows.push(['', 'ລວມທັງໝົດ', total, totalMale, totalFemale, total > 0 ? '100.0%' : '0.0%']);
+
+      const filename = `HR_Education_Report_${reportDeptFilter === 'ALL' ? 'All_Depts' : 'Dept'}_2026.csv`;
+      const csvContent = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ສົ່ງອອກບົດລາຍງານສຳເລັດ', `ດາວໂຫຼດໄຟລ໌ ${filename} ຮຽບຮ້ອຍແລ້ວ`);
+    }
+
+    function renderEducationReportView() {
+      const targetEmps = reportDeptFilter === 'ALL'
+        ? db.employees
+        : db.employees.filter(e => e.department === reportDeptFilter);
+
+      const grandTotal = targetEmps.length;
+      const grandMale = targetEmps.filter(e => e.gender === 'ຊາຍ').length;
+      const grandFemale = targetEmps.filter(e => e.gender === 'ຍິງ').length;
+
+      const summaryRows = QUALIFICATION_LEVELS.map((level, index) => {
+        const matched = targetEmps.filter(e => e.highestEdu === level);
+        const count = matched.length;
+        const male = matched.filter(e => e.gender === 'ຊາຍ').length;
+        const female = matched.filter(e => e.gender === 'ຍິງ').length;
+        const sharePct = grandTotal > 0 ? ((count / grandTotal) * 100).toFixed(1) : '0.0';
+        const femaleShareInLevel = count > 0 ? Math.round((female / count) * 100) : 0;
+
+        return {
+          order: index + 1,
+          level,
+          count,
+          male,
+          female,
+          sharePct,
+          femaleShareInLevel
+        };
+      });
+
+      return `
+        <div class="space-y-6">
+          <!-- Filter & Export Card -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs sm:text-sm font-bold text-forest flex items-center gap-1.5">
+                <i data-lucide="filter" class="w-4 h-4 text-goldExec"></i> ເລືອກຂອບເຂດພະແນກ:
+              </label>
+              <select onchange="reportDeptFilter = this.value; renderCurrentView()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-gray-50 border border-gray-300 rounded-xl text-forest focus:outline-none focus:border-emeraldExec">
+                <option value="ALL" ${reportDeptFilter === 'ALL' ? 'selected' : ''}>ທັງໝົດທຸກພະແນກ (All Departments)</option>
+                ${orgDepartments.map(d => `<option value="${d.name}" ${reportDeptFilter === d.name ? 'selected' : ''}>${d.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <button onclick="exportEducationReportCSV()" class="px-4 py-2.5 rounded-xl bg-forest hover:bg-emeraldExec text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all">
+              <i data-lucide="download" class="w-4 h-4 text-goldExec-light"></i> Export ລາຍງານ (CSV)
+            </button>
+          </div>
+
+          <!-- Top Level Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+              <p class="text-xs text-gray-500 font-semibold">ພະນັກງານໃນລາຍງານ</p>
+              <p class="text-3xl font-bold text-forest mt-1">${grandTotal} <span class="text-sm font-normal text-gray-400">ຄົນ</span></p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+              <p class="text-xs text-gray-500 font-semibold">ພະນັກງານຊາຍ</p>
+              <p class="text-3xl font-bold text-slateExec mt-1">${grandMale} <span class="text-sm font-normal text-gray-400">ຄົນ</span></p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+              <p class="text-xs text-gray-500 font-semibold">ພະນັກງານຍິງ</p>
+              <p class="text-3xl font-bold text-emeraldExec mt-1">${grandFemale} <span class="text-sm font-normal text-gray-400">ຄົນ</span></p>
+            </div>
+          </div>
+
+          <!-- Ordered Qualification Summary Table -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 bg-forest text-white flex items-center justify-between border-b-2 border-goldExec">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">ຕາຕະລາງສັງລວມລະດັບວິຊາສະເພາະ ແຍກຕາມເພດ (ຊາຍ / ຍິງ)</h3>
+                <p class="text-xs text-emerald-100 mt-0.5">ລຽງລຳດັບຈາກ: ປະລິນຍາໂທ ➔ ປະລິນຍາຕີ ➔ ຊັ້ນສູງ ➔ ຊັ້ນກາງ ➔ ຊັ້ນຕົ້ນ ➔ ມັດທະຍົມປາຍ</p>
+              </div>
+              <span class="px-3 py-1 rounded-lg bg-white/10 text-goldExec-light text-xs font-mono">${reportDeptFilter === 'ALL' ? 'ALL DEPTS' : 'FILTERED'}</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-emeraldExec-soft text-forest text-xs uppercase tracking-wider border-b border-gray-200">
+                    <th class="py-3.5 px-4 font-bold text-center w-16">ລຳດັບ</th>
+                    <th class="py-3.5 px-4 font-bold">ລະດັບວິຊາສະເພາະ</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ຈຳນວນທັງໝົດ (ຄົນ)</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ຊາຍ (ຄົນ)</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ຍິງ (ຄົນ)</th>
+                    <th class="py-3.5 px-4 font-bold text-center">ສັດສ່ວນ (%)</th>
+                    <th class="py-3.5 px-4 font-bold">ແຖບສະແດງສັດສ່ວນ ຊາຍ / ຍິງ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${summaryRows.map(row => `
+                    <tr class="hover:bg-goldExec-soft/40 transition-colors">
+                      <td class="py-3.5 px-4 text-center font-mono font-bold text-gray-500">${row.order}</td>
+                      <td class="py-3.5 px-4 font-bold text-forest">${row.level}</td>
+                      <td class="py-3.5 px-4 text-center font-bold text-base text-forest">${row.count}</td>
+                      <td class="py-3.5 px-4 text-center font-semibold text-slateExec">${row.male}</td>
+                      <td class="py-3.5 px-4 text-center font-semibold text-emeraldExec">${row.female}</td>
+                      <td class="py-3.5 px-4 text-center font-mono font-semibold text-gray-700">${row.sharePct}%</td>
+                      <td class="py-3.5 px-4 min-w-[180px]">
+                        ${row.count > 0 ? `
+                          <div class="w-full h-3 rounded-full bg-gray-100 overflow-hidden flex">
+                            <div style="width: ${100 - row.femaleShareInLevel}%" class="bg-slateExec" title="ຊາຍ: ${row.male} ຄົນ"></div>
+                            <div style="width: ${row.femaleShareInLevel}%" class="bg-emeraldExec" title="ຍິງ: ${row.female} ຄົນ"></div>
+                          </div>
+                          <div class="flex justify-between text-[10px] text-gray-400 mt-1">
+                            <span>ຊາຍ: ${row.male}</span>
+                            <span>ຍິງ: ${row.female}</span>
+                          </div>
+                        ` : `<span class="text-[11px] text-gray-400">ບໍ່ມີຂໍ້ມູນ</span>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                  <tr class="bg-forest text-white font-bold">
+                    <td colspan="2" class="py-3.5 px-4 text-right text-goldExec-light">ລວມທັງໝົດ:</td>
+                    <td class="py-3.5 px-4 text-center text-base">${grandTotal}</td>
+                    <td class="py-3.5 px-4 text-center">${grandMale}</td>
+                    <td class="py-3.5 px-4 text-center">${grandFemale}</td>
+                    <td class="py-3.5 px-4 text-center font-mono">${grandTotal > 0 ? '100.0%' : '0.0%'}</td>
+                    <td class="py-3.5 px-4 text-xs text-emerald-100">ຊາຍ ${grandMale} ຄົນ • ຍິງ ${grandFemale} ຄົນ</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. MASTER EMPLOYEES DIRECTORY VIEW (ຖານຂໍ້ມູນພະນັກງານ)
+    // -----------------------------------------------------------------------
+    function openEmployeeProfile(empId, tab = 'personal') {
+      const emp = db.employees.find(e => e.employee_id === empId);
+      if (!emp) return;
+
+      selectedEmployeeId = empId;
+      currentProfileTab = tab;
+
+      const initials = emp.fullNameLao.replace(/^(ທ້າວ|ນາງ)\s+/, '').slice(0, 2);
+      document.getElementById('profAvatar').textContent = initials;
+      document.getElementById('profIdBadge').textContent = emp.employee_id;
+      document.getElementById('profStatusBadge').textContent = emp.status;
+      document.getElementById('profFullNameLao').textContent = emp.fullNameLao;
+      document.getElementById('profFullNameEng').innerHTML = `${emp.fullNameEng} • <span class="text-goldExec-light font-semibold">${emp.department} (${emp.unit})</span>`;
+      document.getElementById('profJobDept').textContent = emp.jobTitle;
+
+      switchProfileTab(tab);
+      document.getElementById('profileModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+      selectedEmployeeId = null;
+    }
+
+    function switchProfileTab(tabName) {
+      currentProfileTab = tabName;
+      document.querySelectorAll('.ptab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-gray-600');
+      });
+      const activeTab = document.getElementById(`ptab-${tabName}`);
+      if (activeTab) {
+        activeTab.classList.add('tab-active');
+        activeTab.classList.remove('text-gray-600');
+      }
+
+      const emp = db.employees.find(e => e.employee_id === selectedEmployeeId);
+      if (!emp) return;
+
+      const container = document.getElementById('profileTabContent');
+      if (tabName === 'personal') container.innerHTML = renderPersonalTabContent(emp);
+      else if (tabName === 'education') container.innerHTML = renderEducationTabContent(emp);
+      else if (tabName === 'training') container.innerHTML = renderTrainingTabContent(emp);
+      else if (tabName === 'movements') container.innerHTML = renderMovementsTabContent(emp);
+      else if (tabName === 'massorg') container.innerHTML = renderMassOrgTabContent(emp);
+
+      lucide.createIcons();
+    }
+
+    function openPdfPreview(docName, fileName, dateStr) {
+      document.getElementById('pdfModalTitle').textContent = docName;
+      document.getElementById('pdfDocHeading').textContent = docName;
+      document.getElementById('pdfDocMeta').textContent = `ເອກະສານແນບຂອງ ${getEmployeeName(selectedEmployeeId)} (${selectedEmployeeId}) • ວັນທີບັນທຶກ: ${dateStr}`;
+      document.getElementById('pdfFileName').textContent = fileName;
+      document.getElementById('pdfViewerModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderPersonalTabContent(emp) {
+      const childrenHtml = emp.children && emp.children.length > 0
+        ? emp.children.map(c => `<div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-xs"><strong>${c.name}</strong> • ວັນເດືອນປີເກີດ: <span class="font-mono">${c.dob}</span></div>`).join('')
+        : `<p class="text-xs text-gray-400">ບໍ່ມີຂໍ້ມູນລູກ</p>`;
+
+      const spouseHtml = emp.spouse
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+             <div><span class="text-gray-400">ຊື່-ນາມສະກຸນ ຄູ່ສົມລົດ:</span> <strong class="text-gray-800">${emp.spouse.name}</strong></div>
+             <div><span class="text-gray-400">ອາຊີບ:</span> <strong class="text-gray-800">${emp.spouse.occupation}</strong></div>
+             <div><span class="text-gray-400">ບ່ອນເຮັດວຽກ:</span> <strong class="text-gray-800">${emp.spouse.workplace}</strong></div>
+             <div><span class="text-gray-400">ເບີໂທ:</span> <strong class="font-mono text-forest">${emp.spouse.phone}</strong></div>
+           </div>`
+        : `<p class="text-xs text-gray-400">ສະຖານະ: ${emp.maritalStatus} (ບໍ່ມີຂໍ້ມູນຄູ່ສົມລົດ)</p>`;
+
+      const pdfsHtml = (emp.pdfDocs || []).map(doc => `
+        <div onclick="openPdfPreview('${doc.name}', '${doc.file}', '${doc.date}')" class="p-3.5 rounded-xl border border-gray-200 hover:border-goldExec bg-gray-50 hover:bg-goldExec-soft/40 cursor-pointer flex items-center justify-between gap-3 transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0 font-bold text-xs">PDF</div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-forest truncate">${doc.name}</p>
+              <p class="text-[11px] text-gray-400 font-mono truncate">${doc.file} • ${doc.date}</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-emeraldExec shrink-0">ເປີດເບິ່ງ →</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Col 1 & 2: Core Identity, Address & Documents -->
+          <div class="lg:col-span-2 space-y-5">
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest border-b border-gray-200 pb-2">ຂໍ້ມູນພື້ນຖານ & ທີ່ຢູ່</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div><span class="text-gray-400 block">ວັນເດືອນປີເກີດ</span><strong class="text-gray-900 font-mono">${emp.dob}</strong></div>
+                <div><span class="text-gray-400 block">ອາຍຸ (ຄຳນວນອັດຕະໂນມັດ)</span><strong class="text-forest">${calculateAge(emp.dob)}</strong></div>
+                <div><span class="text-gray-400 block">ເພດ / ສັນຊາດ / ເຊື້ອຊາດ</span><strong class="text-gray-900">${emp.gender} / ${emp.nationality} / ${emp.ethnicity}</strong></div>
+                <div><span class="text-gray-400 block">ນ້ຳໜັກ / ລວງສູງ</span><strong class="text-gray-900 font-mono">${emp.weight} / ${emp.height}</strong></div>
+                <div><span class="text-gray-400 block">ໂລກປະຈຳຕົວ</span><strong class="text-gray-900">${emp.chronicDisease}</strong></div>
+                <div><span class="text-gray-400 block">ເບີໂທລະສັບ</span><strong class="text-forest font-mono">${emp.phone}</strong></div>
+                <div class="sm:col-span-3"><span class="text-gray-400 block">ບ່ອນເກີດ</span><strong class="text-gray-900">${emp.birthPlace}</strong></div>
+                <div class="sm:col-span-3"><span class="text-gray-400 block">ບ້ານຢູ່ປັດຈຸບັນ</span><strong class="text-gray-900">${emp.currentAddress}</strong></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest border-b border-gray-200 pb-2">ເອກະສານຢັ້ງຢືນຕົວຕົນ & ວຸດທິການສຶກສາສູງສຸດ</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div><span class="text-gray-400 block">ບັດປະຈຳຕົວ</span><strong class="text-gray-900 font-mono">${emp.nationalId}</strong></div>
+                <div><span class="text-gray-400 block">ສຳມະໂນຄົວ</span><strong class="text-gray-900">${emp.familyBook}</strong></div>
+                <div><span class="text-gray-400 block">ໜັງສືຜ່ານແດນ (Passport)</span><strong class="text-gray-900 font-mono">${emp.passport}</strong></div>
+                <div><span class="text-gray-400 block">ລະດັບວິຊາສະເພາະສູງສຸດ</span><strong class="text-forest">${emp.highestEdu} (${emp.jobTitle})</strong></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/40 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest border-b border-gray-200 pb-2">ຂໍ້ມູນຄອບຄົວ (ພໍ່, ແມ່, ຄູ່ສົມລົດ & ລູກ)</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 bg-white rounded-xl border border-gray-100">
+                  <p class="font-bold text-forest mb-1">ຂໍ້ມູນພໍ່</p>
+                  <p><strong>${emp.father.name}</strong> • ${emp.father.status}</p>
+                  <p class="text-gray-500">ອາຊີບ: ${emp.father.occupation} • ໂທ: <span class="font-mono">${emp.father.phone}</span></p>
+                </div>
+                <div class="p-3 bg-white rounded-xl border border-gray-100">
+                  <p class="font-bold text-forest mb-1">ຂໍ້ມູນແມ່</p>
+                  <p><strong>${emp.mother.name}</strong> • ${emp.mother.status}</p>
+                  <p class="text-gray-500">ອາຊີບ: ${emp.mother.occupation} • ໂທ: <span class="font-mono">${emp.mother.phone}</span></p>
+                </div>
+              </div>
+              <div class="pt-2">
+                <p class="text-xs font-bold text-forest mb-1.5">ຄູ່ສົມລົດ</p>
+                ${spouseHtml}
+              </div>
+              <div class="pt-2">
+                <p class="text-xs font-bold text-forest mb-1.5">ຂໍ້ມູນລູກ (${emp.children ? emp.children.length : 0} ຄົນ)</p>
+                <div class="space-y-1.5">${childrenHtml}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 3: Emergency Contacts & PDF Vault -->
+          <div class="space-y-5">
+            <div class="p-4 rounded-2xl border-2 border-red-100 bg-red-50/40 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-red-800 flex items-center gap-1.5">
+                <i data-lucide="phone-call" class="w-4 h-4"></i> ຜູ້ຕິດຕໍ່ກໍລະນີສຸກເສີນ
+              </h4>
+              <div class="p-3 bg-white rounded-xl border border-red-100 text-xs space-y-1">
+                <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">ຄົນທີ 1 (ຫຼັກ)</span>
+                <p class="font-bold text-gray-900 pt-1">${emp.emergency1.name}</p>
+                <p class="text-gray-500">ຄວາມສຳພັນ: ${emp.emergency1.relation}</p>
+                <p class="font-mono font-bold text-red-700">${emp.emergency1.phone}</p>
+              </div>
+              <div class="p-3 bg-white rounded-xl border border-red-100 text-xs space-y-1">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ຄົນທີ 2 (ສຳຮອງ)</span>
+                <p class="font-bold text-gray-900 pt-1">${emp.emergency2.name}</p>
+                <p class="text-gray-500">ຄວາມສຳພັນ: ${emp.emergency2.relation}</p>
+                <p class="font-mono font-bold text-gray-700">${emp.emergency2.phone}</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-gray-200 bg-white space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
+                <i data-lucide="folder-open" class="w-4 h-4 text-goldExec"></i> ຄັງເອກະສານແນບ PDF
+              </h4>
+              <div class="space-y-2.5">${pdfsHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEducationTabContent(emp) {
+      const records = db.education.filter(ed => ed.employee_id === emp.employee_id);
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${records.length === 0 ? `<p class="text-xs text-gray-400">ຍັງບໍ່ມີປະຫວັດການສຶກສາ</p>` : records.map(ed => `
+              <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded bg-forest text-white text-xs font-bold">${ed.level}</span>
+                  <span class="text-xs font-mono text-gray-500">ປີຈົບ: ${ed.gradYear} • GPA: <strong>${ed.gpa}</strong></span>
+                </div>
+                <h5 class="font-bold text-sm text-forest">${ed.institution}</h5>
+                <p class="text-xs text-gray-700">ສາຂາວິຊາ: <strong>${ed.major}</strong></p>
+                <p class="text-xs text-gray-600">ພາສາ: ${ed.languages} • ຄອມພິວເຕີ: ${ed.computer}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Quick Add Education Form -->
+          <form onsubmit="addEmployeeEducation(event, '${emp.employee_id}')" class="p-4 rounded-2xl border border-emeraldExec/30 bg-emeraldExec-soft/30 space-y-3">
+            <h5 class="text-xs font-bold text-forest">+ ເພີ່ມປະຫວັດການສຶກສາໃໝ່ໃຫ້ ${emp.fullNameLao}</h5>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="add_edu_level" required class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl">
+                ${QUALIFICATION_LEVELS.map(lvl => `<option value="${lvl}">${lvl}</option>`).join('')}
+              </select>
+              <input type="text" id="add_edu_inst" required placeholder="ສະຖາບັນການສຶກສາ" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl">
+              <input type="text" id="add_edu_major" required placeholder="ສາຂາວິຊາ" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl">
+              <button type="submit" class="px-4 py-2 bg-forest hover:bg-emeraldExec text-white text-xs font-bold rounded-xl">ບັນທຶກການສຶກສາ</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function addEmployeeEducation(e, empId) {
+      e.preventDefault();
+      const level = document.getElementById('add_edu_level').value;
+      const inst = document.getElementById('add_edu_inst').value;
+      const major = document.getElementById('add_edu_major').value;
+
+      db.education.push({
+        id: 'EDU-' + String(db.education.length + 1).padStart(3, '0'),
+        employee_id: empId,
+        level,
+        institution: inst,
+        major,
+        gradYear: '2026',
+        gpa: '-',
+        languages: 'ລາວ / ອັງກິດ',
+        computer: 'MS Office'
+      });
+
+      const emp = db.employees.find(item => item.employee_id === empId);
+      if (emp) {
+        const oldIdx = QUALIFICATION_LEVELS.indexOf(emp.highestEdu);
+        const newIdx = QUALIFICATION_LEVELS.indexOf(level);
+        if (newIdx !== -1 && (oldIdx === -1 || newIdx < oldIdx)) {
+          emp.highestEdu = level;
+        }
+      }
+
+      switchProfileTab('education');
+      renderCurrentView();
+      showToast('ບັນທຶກການສຶກສາສຳເລັດ', `ເພີ່ມລະດັບ ${level} ໃຫ້ ${getEmployeeName(empId)} ແລ້ວ`);
+    }
+
+    function renderTrainingTabContent(emp) {
+      const records = db.training.filter(t => t.employee_id === emp.employee_id);
+      return `
+        <div class="space-y-6">
+          <div class="space-y-3">
+            ${records.length === 0 ? `<p class="text-xs text-gray-400">ຍັງບໍ່ມີປະຫວັດການຝຶກອົບຮົມ</p>` : records.map(t => `
+              <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-emeraldExec-soft text-forest text-[11px] font-bold">${t.type}</span>
+                  <h5 class="font-bold text-sm text-forest mt-1">${t.course}</h5>
+                  <p class="text-xs text-gray-600">ຜູ້ຈັດ: ${t.organizer} • ວັນທີ: <span class="font-mono">${t.date}</span> (${t.hours} ຊົ່ວໂມງ)</p>
+                </div>
+                <div class="text-left sm:text-right text-xs">
+                  <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-800 font-bold">${t.result}</span>
+                  <p class="font-mono text-gray-500 mt-1">Cert: ${t.certNo}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <form onsubmit="addEmployeeTraining(event, '${emp.employee_id}')" class="p-4 rounded-2xl border border-emeraldExec/30 bg-emeraldExec-soft/30 space-y-3">
+            <h5 class="text-xs font-bold text-forest">+ ບັນທຶກການຝຶກອົບຮົມໃໝ່</h5>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="add_trn_course" required placeholder="ຊື່ຫຼັກສູດຝຶກອົບຮົມ" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl">
+              <input type="text" id="add_trn_org" required placeholder="ຜູ້ຈັດ / ວິທະຍາກອນ" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl">
+              <button type="submit" class="px-4 py-2 bg-forest hover:bg-emeraldExec text-white text-xs font-bold rounded-xl">ບັນທຶກການຝຶກອົບຮົມ</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function addEmployeeTraining(e, empId) {
+      e.preventDefault();
+      db.training.push({
+        id: 'TRN-' + String(db.training.length + 1).padStart(3, '0'),
+        employee_id: empId,
+        course: document.getElementById('add_trn_course').value,
+        type: 'ພັດທະນາທັກສະ',
+        organizer: document.getElementById('add_trn_org').value,
+        date: '2026-12-10',
+        hours: 8,
+        result: 'ຜ່ານ',
+        certNo: 'CERT-2026-' + String(db.training.length + 10),
+        refresherDate: '2028-12-10'
+      });
+      switchProfileTab('training');
+      showToast('ບັນທຶກການຝຶກອົບຮົມສຳເລັດ', 'ເພີ່ມຂໍ້ມູນການອົບຮົມເຂົ້າລະບົບແລ້ວ');
+    }
+
+    function renderMovementsTabContent(emp) {
+      const records = db.movements.filter(m => m.employee_id === emp.employee_id);
+      return `
+        <div class="space-y-4">
+          <p class="text-xs text-gray-500">ສະແດງສະເພາະປະຫວັດການເຄື່ອນໄຫວພາຍໃນອົງກອນ (ບໍ່ລວມບ່ອນເຮັດວຽກເກົ່າ)</p>
+          ${records.length === 0 ? `
+            <div class="p-6 rounded-2xl bg-gray-50 border border-dashed border-gray-200 text-center text-xs text-gray-400">
+              ຍັງບໍ່ມີປະຫວັດການເຄື່ອນໄຫວພາຍໃນອົງກອນ (ເລີ່ມວຽກວັນທີ ${emp.hireDate} ໃນຕຳແໜ່ງ ${emp.jobTitle})
+            </div>
+          ` : records.map(m => `
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-goldExec-soft text-forest text-xs font-bold">${m.type}</span>
+                <h5 class="font-bold text-sm text-forest mt-1">${m.fromTitle} ➔ ${m.toTitle}</h5>
+                <p class="text-xs text-gray-600">ພະແນກ: ${m.fromDept} ➔ ${m.toDept} • ${m.remarks}</p>
+              </div>
+              <div class="text-left sm:text-right text-xs font-mono">
+                <p class="font-bold text-forest">${m.effectiveDate}</p>
+                <p class="text-gray-500">${m.orderNo}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMassOrgTabContent(emp) {
+      const records = db.massOrg.filter(o => o.employee_id === emp.employee_id);
+      return `
+        <div class="space-y-4">
+          ${records.length === 0 ? `
+            <div class="p-6 rounded-2xl bg-gray-50 border border-dashed border-gray-200 text-center text-xs text-gray-400">
+              ຍັງບໍ່ມີຂໍ້ມູນອົງການຈັດຕັ້ງມະຫາຊົນ
+            </div>
+          ` : records.map(o => `
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <h5 class="font-bold text-sm text-forest">${o.orgName}</h5>
+                <span class="text-xs font-mono text-gray-500">ເຂົ້າສະມາຊິກ: ${o.joinDate}</span>
+              </div>
+              <p class="text-xs font-semibold text-emeraldExec">${o.role}</p>
+              <p class="text-xs text-gray-700">${o.achievements}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. ADD NEW EMPLOYEE MODAL HANDLERS (SUPPORTS DEPT & UNIT PRESELECTION)
+    // -----------------------------------------------------------------------
+    function updateNewEmpUnitOptions(preselectUnit = null) {
+      const deptName = document.getElementById('new_department').value;
+      const deptMeta = orgDepartments.find(d => d.name === deptName);
+      const unitSelect = document.getElementById('new_unit');
+      if (!unitSelect) return;
+
+      let optionsHtml = `
+        <option value="ຄະນະພະແນກ (DEPT_HEAD)">ຫົວໜ້າພະແນກ (Department Head)</option>
+        <option value="ຄະນະພະແນກ (DEPUTY_HEAD)">ຮອງຫົວໜ້າພະແນກ (Deputy Head)</option>
+      `;
+
+      if (deptMeta && deptMeta.units) {
+        deptMeta.units.forEach((u, idx) => {
+          const isSelected = preselectUnit ? (u.name === preselectUnit) : (idx === 0);
+          optionsHtml += `<option value="${u.name}" ${isSelected ? 'selected' : ''}>${u.name}</option>`;
+        });
+      }
+
+      unitSelect.innerHTML = optionsHtml;
+    }
+
+    function openAddEmployeeModal(preselectDept = null, preselectUnit = null) {
+      const nextNum = String(db.employees.length + 1).padStart(4, '0');
+      document.getElementById('new_emp_id').value = `EMP-${nextNum}`;
+      const deptSelect = document.getElementById('new_department');
+      if (preselectDept && deptSelect) {
+        deptSelect.value = preselectDept;
+      }
+      updateNewEmpUnitOptions(preselectUnit);
+      document.getElementById('addEmployeeModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddEmployeeModal() {
+      document.getElementById('addEmployeeModal').classList.add('hidden');
+    }
+
+    function saveNewEmployee(e) {
+      e.preventDefault();
+      const empId = document.getElementById('new_emp_id').value;
+      const bodyRaw = document.getElementById('new_bodyStats').value || '60 kg / 168 cm';
+      const [w, h] = bodyRaw.split('/').map(s => s.trim());
+
+      const fatherParts = (document.getElementById('new_fatherInfo').value || 'ບໍ່ໄດ້ລະບຸ | - | ຍັງມີຊີວິດຢູ່ | -').split('|').map(s => s.trim());
+      const motherParts = (document.getElementById('new_motherInfo').value || 'ບໍ່ໄດ້ລະບຸ | - | ຍັງມີຊີວິດຢູ່ | -').split('|').map(s => s.trim());
+
+      const rawUnitSelection = document.getElementById('new_unit').value;
+      let orgRole = 'UNIT_MEMBER';
+      let unitName = rawUnitSelection;
+      if (rawUnitSelection === 'ຄະນະພະແນກ (DEPT_HEAD)') {
+        orgRole = 'DEPT_HEAD';
+        unitName = 'ຄະນະພະແນກ';
+      } else if (rawUnitSelection === 'ຄະນະພະແນກ (DEPUTY_HEAD)') {
+        orgRole = 'DEPUTY_HEAD';
+        unitName = 'ຄະນະພະແນກ';
+      }
+
+      const highestEdu = document.getElementById('new_highestEdu').value;
+
+      const newEmp = {
+        employee_id: empId,
+        title: document.getElementById('new_title').value,
+        fullNameLao: document.getElementById('new_fullNameLao').value,
+        fullNameEng: document.getElementById('new_fullNameEng').value,
+        gender: document.getElementById('new_title').value === 'ທ້າວ' ? 'ຊາຍ' : 'ຍິງ',
+        dob: document.getElementById('new_dob').value,
+        birthPlace: document.getElementById('new_birthPlace').value || 'ແຂວງຈຳປາສັກ',
+        currentAddress: document.getElementById('new_currentAddress').value,
+        nationality: (document.getElementById('new_nationality').value.split('/')[0] || 'ລາວ').trim(),
+        ethnicity: (document.getElementById('new_nationality').value.split('/')[1] || 'ລາວລຸ່ມ').trim(),
+        weight: w || '60 kg',
+        height: h || '168 cm',
+        chronicDisease: document.getElementById('new_chronicDisease').value || 'ບໍ່ມີ',
+        nationalId: document.getElementById('new_nationalId').value || 'ລໍຖ້າອັບເດດ',
+        familyBook: document.getElementById('new_familyBook').value || 'ລໍຖ້າອັບເດດ',
+        passport: 'ບໍ່ມີ',
+        phone: document.getElementById('new_phone').value,
+        maritalStatus: document.getElementById('new_maritalStatus').value,
+        spouse: null,
+        children: [],
+        father: {
+          name: fatherParts[0] || '-',
+          occupation: fatherParts[1] || '-',
+          status: fatherParts[2] || 'ຍັງມີຊີວິດຢູ່',
+          workplace: '-',
+          phone: fatherParts[3] || '-'
+        },
+        mother: {
+          name: motherParts[0] || '-',
+          occupation: motherParts[1] || '-',
+          status: motherParts[2] || 'ຍັງມີຊີວິດຢູ່',
+          workplace: '-',
+          phone: motherParts[3] || '-'
+        },
+        emergency1: { name: document.getElementById('new_emergency1').value, relation: 'ຄອບຄົວ', phone: 'ຕາມທີ່ລະບຸ' },
+        emergency2: { name: document.getElementById('new_emergency2').value || '-', relation: 'ສຳຮອງ', phone: '-' },
+        department: document.getElementById('new_department').value,
+        orgRole: orgRole,
+        unit: unitName,
+        jobTitle: document.getElementById('new_jobTitle').value,
+        highestEdu: highestEdu,
+        hireDate: document.getElementById('new_hireDate').value,
+        status: document.getElementById('new_status').value,
+        pdfDocs: [
+          { name: "ເອກະສານສະໝັກວຽກ_CV.pdf", file: `${empId}_Application.pdf`, date: document.getElementById('new_hireDate').value }
+        ]
+      };
+
+      db.employees.push(newEmp);
+      db.education.push({
+        id: 'EDU-' + String(db.education.length + 1).padStart(3, '0'),
+        employee_id: empId,
+        level: highestEdu,
+        institution: 'ສະຖາບັນການສຶກສາ (ບັນທຶກເບື້ອງຕົ້ນ)',
+        major: 'ສາຂາວິຊາສະເພາະ',
+        gradYear: '2024',
+        gpa: '-',
+        languages: 'ລາວ / ອັງກິດ',
+        computer: 'MS Office'
+      });
+
+      document.getElementById('newEmployeeForm').reset();
+      closeAddEmployeeModal();
+      renderCurrentView();
+      showToast('ເພີ່ມພະນັກງານໃໝ່ສຳເລັດ', `ບັນທຶກຂໍ້ມູນ ${newEmp.fullNameLao} (${empId}) ແລ້ວ`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. GLOBAL QUICK SEARCH DROPDOWN
+    // -----------------------------------------------------------------------
+    function handleGlobalSearch(query) {
+      const box = document.getElementById('globalSearchResults');
+      if (!query.trim()) {
+        box.classList.add('hidden');
+        return;
+      }
+      const matches = db.employees.filter(e =>
+        e.employee_id.toLowerCase().includes(query.toLowerCase()) ||
+        e.fullNameLao.toLowerCase().includes(query.toLowerCase()) ||
+        e.fullNameEng.toLowerCase().includes(query.toLowerCase())
+      );
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-gray-400 text-center">ບໍ່ພົບພະນັກງານທີ່ຄົ້ນຫາ</div>`;
+      } else {
+        box.innerHTML = matches.map(m => `
+          <div onclick="openEmployeeProfile('${m.employee_id}', 'personal'); document.getElementById('globalSearchResults').classList.add('hidden'); document.getElementById('globalSearchInput').value='';" class="p-3 hover:bg-emeraldExec-soft cursor-pointer border-b border-gray-50 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-forest">${m.fullNameLao}</p>
+              <p class="text-[11px] text-gray-500">${m.jobTitle}</p>
+            </div>
+            <span class="px-2 py-0.5 bg-forest text-white font-mono text-[10px] rounded">${m.employee_id}</span>
+          </div>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    // Close global search dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const input = document.getElementById('globalSearchInput');
+      const box = document.getElementById('globalSearchResults');
+      if (input && box && !input.contains(e.target) && !box.contains(e.target)) {
+        box.classList.add('hidden');
+      }
+    });
+
+    // Initialize Application on Window Load
+    window.onload = function() {
+      renderCurrentView();
+    };
+  </script>
+</body>
+</html>
